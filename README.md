@@ -6,7 +6,9 @@
 
 <p>Aplikasi Android antrean restoran digital: cari restoran, ambil nomor antrean, pantau giliran, dan check-in dengan foto.</p>
 
-<p><img src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white&labelColor=3a3f47" alt="Kotlin 2.3"> <img src="https://img.shields.io/badge/Jetpack%20Compose-2026.09-4285F4?logo=jetpackcompose&logoColor=white&labelColor=3a3f47" alt="Jetpack Compose 2026.09"> <img src="https://img.shields.io/badge/Supabase-backend-3FCF8E?logo=supabase&logoColor=white&labelColor=3a3f47" alt="Supabase backend"> <img src="https://img.shields.io/badge/Firebase-FCM-FFCA28?logo=firebase&logoColor=white&labelColor=3a3f47" alt="Firebase FCM"> <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&labelColor=3a3f47" alt="platform Android"></p>
+<p><a href="https://github.com/sellebeww/Ngantriin/actions/workflows/ci.yml"><img src="https://github.com/sellebeww/Ngantriin/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white&labelColor=3a3f47" alt="Kotlin 2.3"> <img src="https://img.shields.io/badge/Jetpack%20Compose-2026.09-4285F4?logo=jetpackcompose&logoColor=white&labelColor=3a3f47" alt="Jetpack Compose 2026.09"> <img src="https://img.shields.io/badge/Supabase-backend-3FCF8E?logo=supabase&logoColor=white&labelColor=3a3f47" alt="Supabase backend"> <img src="https://img.shields.io/badge/Firebase-FCM-FFCA28?logo=firebase&logoColor=white&labelColor=3a3f47" alt="Firebase FCM"> <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&labelColor=3a3f47" alt="platform Android"></p>
+
+<p><a href="#video-demo">Video Demo</a> · <a href="#fitur-utama">Fitur</a> · <a href="#tampilan-aplikasi">Tampilan</a> · <a href="#cara-menjalankan">Cara Menjalankan</a> · <a href="#arsitektur">Arsitektur</a> · <a href="#anggota-kelompok">Tim</a></p>
 
 </div>
 
@@ -29,6 +31,8 @@ Di sisi restoran, staf dapat mengelola antrean melalui dashboard, memanggil pela
 - **Ambil antrean digital:** bergabung ke antrean melalui aplikasi tanpa harus langsung menunggu di lokasi.
 - **Pantau antrean:** mengikuti perubahan posisi dan status antrean.
 - **Notifikasi:** menerima pemberitahuan ketika giliran mendekat atau meja siap.
+- **Petunjuk arah:** membuka rute ke restoran di aplikasi peta.
+- **Tunda giliran:** mundur paling banyak 3 antrean (sekali per tiket) tanpa kehilangan nomor.
 - **Check-in dengan foto:** mengonfirmasi kehadiran di restoran setelah dipanggil.
 - **Riwayat dan ulasan:** melihat riwayat antrean serta memberikan rating dan ulasan setelah kunjungan.
 - **Restoran favorit:** menyimpan restoran favorit agar lebih mudah ditemukan kembali.
@@ -38,10 +42,15 @@ Di sisi restoran, staf dapat mengelola antrean melalui dashboard, memanggil pela
 - **Mendaftarkan restoran:** saat membuat akun pilih "Staf restoran", lalu isi nama, alamat, kategori, foto, lokasi, jam buka, pengaturan antrean, kontak, dan unggah dokumen usaha. Status pengajuan: *Pending Verification*, *Approved*, atau *Rejected* (dengan alasan dan opsi ajukan ulang). Akses staf dan tampil di pencarian baru aktif setelah *Approved*; pendaftar otomatis terhubung hanya dengan restoran yang ia daftarkan.
 - **Mengaktifkan / menjeda restoran:** restoran yang dijeda hilang dari pencarian dan tidak menerima tiket baru (tiket yang sudah ada tetap berjalan).
 - Staf hanya dapat mengelola antrean restoran miliknya sendiri.
-- Melihat ringkasan antrean melalui dashboard.
+- Melihat ringkasan antrean melalui dashboard, termasuk ringkasan harian (dilayani, batal, tidak datang, jam ramai).
+- Menambahkan tamu walk-in ke antrean.
 - Memanggil antrean berikutnya dan mencari nomor tiket.
 - Memperbarui status antrean, termasuk saat pelanggan datang, meja siap, dan kunjungan selesai.
 - Memeriksa foto check-in pelanggan.
+
+### Admin
+
+- Meninjau pengajuan restoran beserta dokumen usahanya, lalu menyetujui atau menolak (wajib disertai alasan).
 
 ## Teknologi yang Digunakan
 
@@ -106,11 +115,46 @@ Jalankan perintah berikut dari direktori utama proyek:
 
 **Kebutuhan:** JDK 17+, Android SDK, serta emulator atau perangkat Android yang kompatibel.
 
-**Backend:** skema dan data awal Supabase ada di `supabase/migrations/` (0001–0022; `0022_real_restaurants.sql` mengganti restoran contoh dengan 22 restoran nyata), dengan pengujian SQL di `supabase/tests/`.
+**Backend:** skema dan data awal Supabase ada di `supabase/migrations/` (0001–0024; `0022_real_restaurants.sql` mengganti restoran contoh dengan restoran nyata, `0023_trim_to_15_restaurants.sql` memangkasnya jadi 15), dengan pengujian SQL di `supabase/tests/`.
 
 Jika konfigurasi backend belum tersedia, aplikasi dapat berjalan dalam **mode contoh** dengan data restoran dan antrean simulasi. Mode ini dapat digunakan untuk mencoba alur utama aplikasi.
 
-Di mode contoh tersedia 22 restoran nyata di Serpong, BSD, Gading Serpong, Alam Sutera, Bintaro, dan Jakarta (misalnya Gubug Berkah Resto, Sushi Tei, Bebek Bengil, Bandar Djakarta, Social House, dan Café Batavia). **HAKA Dimsum Shop BSD** dan **McDonald’s BSD Sunburst** diatur buka 24 jam. Koordinat masih perkiraan tingkat area/mal, sedangkan jam buka dan foto bersifat sementara; rating mulai dari 0 sampai ada ulasan sungguhan. Setiap restoran punya akun staf sendiri yang hanya mengelola restoran itu: `staff@ngantriin.id` (Gubug Berkah Resto) dan `staff.<nama>@ngantriin.id` untuk yang lain, misalnya `staff.remboelan@`, `staff.bengil@`, `staff.sushitei@`, `staff.haka@`, `staff.mcd@`, `staff.batavia@`. Email lain bebas; untuk mencoba pendaftaran, masuk dengan email apa pun lalu buka **Profil → Daftarkan restoranmu**.
+Di mode contoh tersedia 15 restoran nyata di Serpong, BSD, Gading Serpong, Alam Sutera, Bintaro, dan Jakarta (misalnya Gubug Berkah Resto, Sushi Tei, Bebek Bengil, Bandar Djakarta, Social House, dan Café Batavia). **HAKA Dimsum Shop BSD** dan **McDonald’s BSD Sunburst** diatur buka 24 jam. Koordinat masih perkiraan tingkat area/mal, sedangkan jam buka dan foto bersifat sementara; rating mulai dari 0 sampai ada ulasan sungguhan. Setiap restoran punya akun staf sendiri yang hanya mengelola restoran itu: `staff@ngantriin.id` (Gubug Berkah Resto) dan `staff.<nama>@ngantriin.id` untuk yang lain, misalnya `staff.remboelan@`, `staff.bengil@`, `staff.sushitei@`, `staff.haka@`, `staff.mcd@`, `staff.batavia@`. Email lain bebas; untuk mencoba pendaftaran, masuk dengan email apa pun lalu buka **Profil → Daftarkan restoranmu**.
+
+### Pengujian
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug   # unit test dan lint
+./scripts/sql-tests.sh                            # migrasi dan test SQL
+```
+
+Keduanya juga dijalankan otomatis oleh [GitHub Actions](.github/workflows/ci.yml) pada setiap push ke `main`.
+
+## Arsitektur
+
+```
+Compose screen → ViewModel → Repository ┬→ RemoteDataSource → Supabase
+                                        └→ Room (sumber tampilan, cache-first)
+```
+
+Status satu tiket antrean:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> WAITING
+    WAITING --> ALMOST_THERE
+    ALMOST_THERE --> CALLED
+    CALLED --> CHECKED_IN
+    CHECKED_IN --> TABLE_READY
+    TABLE_READY --> COMPLETED
+    CALLED --> EXPIRED: tidak check-in
+    WAITING --> CHECKED_IN: sudah di lokasi
+    ALMOST_THERE --> CHECKED_IN: sudah di lokasi
+    COMPLETED --> [*]
+```
+
+Tiket yang masih berjalan juga bisa dibatalkan (`CANCELLED`). Penjelasan lengkap (bahasa Inggris): [Arsitektur](docs/ARCHITECTURE.md) dan [Kontrak Backend](docs/BACKEND.md).
 
 ## Anggota Kelompok
 

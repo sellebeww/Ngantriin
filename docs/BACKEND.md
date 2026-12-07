@@ -107,6 +107,8 @@ UPDATE or DELETE `queues` directly.
 | `call_next(restaurant)` | `QUEUE_EMPTY` | "Nobody is waiting right now." |
 | | `NOT_RESTAURANT_STAFF` | "You don't manage this restaurant." |
 | `staff_update_queue_status(queue, status)` | `ILLEGAL_TRANSITION` | generic server error |
+| `defer_queue(queue)` | `DEFER_NOT_ALLOWED` (already deferred, not waiting, or nobody behind) | moves the ticket back up to 3 places, once; the number stays |
+| `staff_add_walk_in(restaurant, party_size)` | `NOT_RESTAURANT_STAFF`, `INVALID_PARTY_SIZE` | a `CHECKED_IN` ticket with no account (`user_id` is null) |
 | `queue_position(queue)` | `QUEUE_NOT_FOUND` (not yours) | people ahead, position, estimate, now serving |
 | `expire_overdue_queues(restaurant?)` | — | number of tickets expired |
 | `register_restaurant(name, address, category, description, image_url, lat, lng, opening, closing, avg_minutes, capacity, contact_phone, applicant_role, documents)` | `INVALID_RESTAURANT` | "Some restaurant details were rejected…" |
