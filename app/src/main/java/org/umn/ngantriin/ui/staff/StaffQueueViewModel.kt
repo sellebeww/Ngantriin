@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import java.time.ZoneId
+import org.umn.ngantriin.domain.model.DailySummary
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.stateIn
@@ -34,7 +38,8 @@ data class StaffQueueUiState(
     val entries: List<QueueEntry> = emptyList(),
     val stats: QueueStats? = null,
     val isWorking: Boolean = false,
-    val error: AppError? = null
+    val error: AppError? = null,
+    val summary: DailySummary? = null
 ) {
     /** Belum dipanggil, urut tiket, termasuk yang datang lebih awal. */
     val waiting: List<QueueEntry>
@@ -154,7 +159,18 @@ class StaffQueueViewModel(
         if (id == null) flowOf(null) else restaurantRepository.observeQueueStats(id)
     }
 
-    val uiState: StateFlow<StaffQueueUiState> = combine(
+    private val summary = selectedId.flatMapLatest { id ->
+        if (id == null) {
+            flowOf(null)
+        } else {
+            val zone = ZoneId.systemDefault()
+            val startOfDay = LocalDate.now(zone).atStartOfDay(zone).toInstant()
+            queueRepository.observeTicketsSince(id, startOfDay)
+                .map { QueueMath.dailySummary(it, startOfDay, zone) }
+        }
+    }
+
+    private val baseState = combine(
         managed,
         selectedId,
         entries,
@@ -173,7 +189,11 @@ class StaffQueueViewModel(
             isWorking = isWorking,
             error = currentError
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StaffQueueUiState())
+    }
+
+    val uiState: StateFlow<StaffQueueUiState> =
+        combine(baseState, summary) { state, today -> state.copy(summary = today) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StaffQueueUiState())
 
     fun selectRestaurant(restaurantId: String) {
         selectedId.value = restaurantId
@@ -190,6 +210,18 @@ class StaffQueueViewModel(
                 is Outcome.Success -> events.send(StaffEvent.Called(outcome.data))
                 is Outcome.Failure -> events.send(StaffEvent.Failed(outcome.error))
             }
+            working.value = false
+        }
+    }
+
+    fun addWalkIn(partySize: Int) {
+        val restaurantId = selectedId.value ?: return
+        if (working.value) return
+        working.value = true
+
+        viewModelScope.launch {
+            val outcome = queueRepository.addWalkIn(restaurantId, partySize)
+            if (outcome is Outcome.Failure) events.send(StaffEvent.Failed(outcome.error))
             working.value = false
         }
     }

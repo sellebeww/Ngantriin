@@ -69,7 +69,8 @@ data class QueueEntryEntity(
     val checkInPhotoUrl: String? = null,
     val checkInDeadline: Instant? = null,
     val tableReadyAt: Instant? = null,
-    val expiredAt: Instant? = null
+    val expiredAt: Instant? = null,
+    val deferredAt: Instant? = null
 )
 
 @Entity(tableName = "reviews", indices = [Index("restaurantId"), Index(value = ["queueId"], unique = true)])

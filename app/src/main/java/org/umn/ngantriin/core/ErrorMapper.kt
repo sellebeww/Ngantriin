@@ -43,6 +43,7 @@ object ErrorMapper {
             message.contains("QUEUE_NOT_FOUND") -> AppError.QueueNotFound
             message.contains("QUEUE_NOT_CALLED") -> AppError.QueueNotCalled
             message.contains("QUEUE_NOT_CANCELLABLE") -> AppError.QueueNotCancellable
+            message.contains("DEFER_NOT_ALLOWED") -> AppError.DeferNotAllowed
             message.contains("QUEUE_EMPTY") -> AppError.QueueEmpty
             message.contains("NOT_RESTAURANT_STAFF") -> AppError.NotRestaurantStaff
             message.contains("INVALID_RESTAURANT") -> AppError.InvalidRestaurant

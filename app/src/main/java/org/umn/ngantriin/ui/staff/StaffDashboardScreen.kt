@@ -1,5 +1,8 @@
 package org.umn.ngantriin.ui.staff
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -90,6 +93,17 @@ fun StaffDashboardScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     var confirmSignOut by remember { mutableStateOf(false) }
+    var addingWalkIn by remember { mutableStateOf(false) }
+
+    if (addingWalkIn) {
+        WalkInDialog(
+            onAdd = {
+                addingWalkIn = false
+                viewModel.addWalkIn(it)
+            },
+            onDismiss = { addingWalkIn = false }
+        )
+    }
 
     // Kembali dari form pendaftaran: ambil restoran barunya.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshManaged() }
@@ -271,6 +285,38 @@ fun StaffDashboardScreen(
             enabled = state.selectedRestaurant != null
         )
 
+        Spacer(Modifier.height(Spacing.md))
+
+        SecondaryButton(
+            text = stringResource(R.string.staff_add_walk_in),
+            onClick = { addingWalkIn = true },
+            enabled = !state.isWorking && restaurant?.isActive == true
+        )
+
+        state.summary?.let { today ->
+            Spacer(Modifier.height(Spacing.xxl))
+            Text(
+                text = stringResource(R.string.staff_summary_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(Modifier.height(Spacing.sm))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                val colors = LocalStatusColors.current
+                StaffStat("${today.served}", stringResource(R.string.staff_summary_served), colors.checkedIn, Modifier.weight(1f))
+                StaffStat("${today.cancelled}", stringResource(R.string.staff_summary_cancelled), colors.cancelled, Modifier.weight(1f))
+                StaffStat("${today.noShow}", stringResource(R.string.staff_summary_no_show), colors.waiting, Modifier.weight(1f))
+            }
+            today.peakHour?.let { hour ->
+                Spacer(Modifier.height(Spacing.sm))
+                Text(
+                    text = stringResource(R.string.staff_summary_peak, hour, (hour + 1) % 24),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         if (state.waiting.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.xxl))
             Text(
@@ -298,6 +344,25 @@ fun StaffDashboardScreen(
 }
 
 private const val UPCOMING_PREVIEW = 3
+
+@Composable
+private fun WalkInDialog(onAdd: (Int) -> Unit, onDismiss: () -> Unit) {
+    var size by remember { mutableIntStateOf(2) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.staff_add_walk_in)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.staff_walk_in_party), Modifier.weight(1f))
+                TextButton(onClick = { size-- }, enabled = size > 1) { Text("−") }
+                Text("$size", style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = { size++ }, enabled = size < 20) { Text("+") }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAdd(size) }) { Text(stringResource(R.string.staff_walk_in_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+    )
+}
 
 /** Apakah pelanggan bisa menemukan restoran ini dan mengambil tiket di sana. */
 @Composable
@@ -364,9 +429,9 @@ private fun UpcomingRow(index: Int, entry: QueueEntry) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (entry.checkedInEarly) {
+            if (entry.checkedInEarly || entry.isWalkIn) {
                 Text(
-                    text = stringResource(R.string.staff_badge_early),
+                    text = stringResource(if (entry.isWalkIn) R.string.staff_badge_walk_in else R.string.staff_badge_early),
                     style = MaterialTheme.typography.labelMedium,
                     color = LocalStatusColors.current.checkedIn
                 )

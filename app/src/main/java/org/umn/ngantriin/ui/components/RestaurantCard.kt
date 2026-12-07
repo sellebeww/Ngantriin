@@ -293,7 +293,8 @@ fun RatingLabel(rating: Double, modifier: Modifier = Modifier) {
             modifier = Modifier.size(15.dp)
         )
         Text(
-            text = Formatters.rating(rating),
+            // Rating 0 berarti belum ada ulasan, bukan nilai buruk.
+            text = if (rating > 0) Formatters.rating(rating) else stringResource(R.string.rating_new),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface
         )

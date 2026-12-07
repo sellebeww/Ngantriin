@@ -272,6 +272,14 @@ class DemoQueueRemoteDataSource(
     override suspend fun leaveQueue(queueId: String): QueueEntry =
         backend.cancelQueue(requireUser(), queueId)
 
+    override suspend fun deferQueue(queueId: String): QueueEntry =
+        backend.deferQueue(requireUser(), queueId)
+
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry {
+        requireStaff(restaurantId)
+        return backend.addWalkIn(restaurantId, partySize)
+    }
+
     // Mode demo tidak punya Storage asli, jadi byte foto dibuang di sini.
     // Yang penting untuk menguji state machine: checkIn() tetap mewajibkan
     // referensi foto yang tidak kosong, sama seperti RPC aslinya.

@@ -682,4 +682,19 @@
     <string name="error_not_admin">Akun ini tidak bisa meninjau pengajuan.</string>
     <string name="error_not_pending">Pengajuan ini sudah diputuskan. Muat ulang daftar.</string>
     <string name="error_rejection_note_required">Tulis alasan agar pemilik tahu apa yang perlu diperbaiki.</string>
+    <string name="action_directions">Petunjuk arah</string>
+    <string name="directions_unavailable">Tidak ada aplikasi untuk membuka peta</string>
+    <string name="active_queue_defer">Tunda giliran</string>
+    <string name="active_queue_defer_message">Kamu akan mundur paling banyak %1$d antrean. Hanya bisa sekali.</string>
+    <string name="error_defer_not_allowed">Giliran tidak bisa ditunda (sudah pernah, atau tidak ada antrean di belakangmu).</string>
+    <string name="staff_add_walk_in">Tambah tamu walk-in</string>
+    <string name="staff_walk_in_party">Jumlah orang</string>
+    <string name="staff_walk_in_confirm">Tambah</string>
+    <string name="staff_badge_walk_in">Walk-in</string>
+    <string name="staff_summary_title">Hari ini</string>
+    <string name="staff_summary_served">Dilayani</string>
+    <string name="staff_summary_cancelled">Batal</string>
+    <string name="staff_summary_no_show">Tidak datang</string>
+    <string name="staff_summary_peak">Jam ramai: %1$02d.00 sampai %2$02d.00</string>
+    <string name="rating_new">Baru</string>
 </resources>

@@ -25,8 +25,16 @@ data class QueueEntry(
     /** Terisi saat CALLED: check-in sebelum ini atau tiket EXPIRED. */
     val checkInDeadline: Instant? = null,
     val tableReadyAt: Instant? = null,
-    val expiredAt: Instant? = null
+    val expiredAt: Instant? = null,
+    /** Terisi kalau pelanggan sudah memakai satu kali tunda giliran. */
+    val deferredAt: Instant? = null
 ) {
+    /** Dicatat staf di pintu, tanpa akun. */
+    val isWalkIn: Boolean get() = userId.isEmpty()
+
+    val canDefer: Boolean
+        get() = deferredAt == null && (status == QueueStatus.WAITING || status == QueueStatus.ALMOST_THERE)
+
     val isActive: Boolean get() = status.isActive
 
     /** Restoran sudah pernah sampai ke tiket ini. */

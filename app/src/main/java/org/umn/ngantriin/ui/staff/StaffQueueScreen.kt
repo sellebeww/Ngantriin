@@ -342,9 +342,9 @@ private fun StaffQueueRow(
                             color = if (seconds <= 120L) statusColors.cancelled else statusColors.called
                         )
                     }
-                    if (entry.checkedInEarly) {
+                    if (entry.checkedInEarly || entry.isWalkIn) {
                         Text(
-                            text = stringResource(R.string.staff_badge_early),
+                            text = stringResource(if (entry.isWalkIn) R.string.staff_badge_walk_in else R.string.staff_badge_early),
                             style = MaterialTheme.typography.labelMedium,
                             color = statusColors.checkedIn
                         )

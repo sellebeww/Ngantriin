@@ -32,7 +32,7 @@ import org.umn.ngantriin.data.local.entity.ReviewEntity
     // kedaluwarsa, serta jendela check-in per restoran.
     // v5: RestaurantEntity.isActive. Restoran yang dijeda tetap di-cache untuk
     // tiket dan staf yang butuh, tapi hilang dari katalog.
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

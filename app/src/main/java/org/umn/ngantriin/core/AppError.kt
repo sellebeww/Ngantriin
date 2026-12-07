@@ -55,6 +55,9 @@ sealed class AppError(
 
     data object QueueNotCancellable : AppError(R.string.error_queue_not_cancellable)
 
+    /** Sudah pernah ditunda, sudah dipanggil, atau tidak ada yang di belakang. */
+    data object DeferNotAllowed : AppError(R.string.error_defer_not_allowed)
+
     data object QueueEmpty : AppError(R.string.error_queue_empty)
 
     /** Masih dipakai untuk urutan restoran terdekat di Beranda/Cari/Detail. */

@@ -106,7 +106,7 @@ data class QueueStatsDto(
 data class QueueDto(
     val id: String,
     @SerialName("restaurant_id") val restaurantId: String,
-    @SerialName("user_id") val userId: String,
+    @SerialName("user_id") val userId: String? = null,
     @SerialName("queue_number") val queueNumber: String,
     @SerialName("ticket_sequence") val ticketSequence: Int,
     @SerialName("party_size") val partySize: Int = 1,
@@ -120,7 +120,8 @@ data class QueueDto(
     @SerialName("check_in_photo_url") val checkInPhotoUrl: String? = null,
     @SerialName("check_in_deadline") val checkInDeadline: String? = null,
     @SerialName("table_ready_at") val tableReadyAt: String? = null,
-    @SerialName("expired_at") val expiredAt: String? = null
+    @SerialName("expired_at") val expiredAt: String? = null,
+    @SerialName("deferred_at") val deferredAt: String? = null
 )
 
 /** Bentuk hasil fungsi SQL `queue_position`. */

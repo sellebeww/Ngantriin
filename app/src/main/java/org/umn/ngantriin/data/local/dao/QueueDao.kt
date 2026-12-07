@@ -65,6 +65,9 @@ interface QueueDao {
     )
     suspend fun findAllForRestaurant(restaurantId: String): List<QueueEntryEntity>
 
+    @Query("SELECT * FROM queue_entries WHERE restaurantId = :restaurantId AND joinedAt >= :since")
+    fun observeSince(restaurantId: String, since: java.time.Instant): Flow<List<QueueEntryEntity>>
+
     @Transaction
     @Query(
         """

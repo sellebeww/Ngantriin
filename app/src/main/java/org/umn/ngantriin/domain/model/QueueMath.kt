@@ -1,5 +1,10 @@
 package org.umn.ngantriin.domain.model
 
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.math.roundToInt
+
 /**
  * Satu-satunya tempat yang mengubah antrean menjadi angka-angka utama produk.
  * Repository berbasis Supabase dan backend demo sama-sama lewat sini, dan
@@ -19,6 +24,40 @@ object QueueMath {
     /** Rata-rata waktu layanan x jumlah orang di depan. */
     fun estimatedWaitMinutes(peopleAhead: Int, averageServiceMinutes: Int): Int =
         (peopleAhead.coerceAtLeast(0) * averageServiceMinutes.coerceAtLeast(1))
+
+    /**
+     * Kecepatan terukur: rata-rata jeda antar panggilan dalam 3 jam terakhir, hanya
+     * saat rombongan berikutnya sudah menunggu. Meniru `effective_service_minutes`.
+     */
+    fun effectiveServiceMinutes(entries: List<QueueEntry>, configured: Int, now: Instant = Instant.now()): Int {
+        val since = now.minus(Duration.ofHours(3))
+        val gaps = entries.filter { it.calledAt?.isAfter(since) == true }
+            .sortedBy { it.calledAt }
+            .takeLast(11)
+            .zipWithNext()
+            .filter { (previous, next) -> !next.joinedAt.isAfter(previous.calledAt) }
+            .map { (previous, next) -> Duration.between(previous.calledAt, next.calledAt).seconds / 60.0 }
+        if (gaps.size < 3) return configured.coerceAtLeast(1)
+        return gaps.average().roundToInt()
+            .coerceAtLeast((configured + 1) / 2)
+            .coerceAtMost(configured * 2)
+            .coerceAtLeast(1)
+    }
+
+    /** Ringkasan tiket yang masuk sejak [since] (awal hari). */
+    fun dailySummary(entries: List<QueueEntry>, since: Instant, zone: ZoneId): DailySummary {
+        val today = entries.filter { !it.joinedAt.isBefore(since) }
+        return DailySummary(
+            served = today.count { it.status == QueueStatus.COMPLETED },
+            cancelled = today.count { it.status == QueueStatus.CANCELLED },
+            noShow = today.count { it.status == QueueStatus.EXPIRED },
+            peakHour = today.groupingBy { it.joinedAt.atZone(zone).hour }.eachCount()
+                .maxByOrNull { it.value }?.key
+        )
+    }
+
+    /** Rombongan yang bisa dilewati saat tunda giliran. Meniru `defer_queue`. */
+    const val DEFER_PLACES = 3
 
     /**
      * Estimasi untuk rombongan yang bergabung sekarang: semua yang masih
@@ -83,3 +122,6 @@ object QueueMath {
     /** Jendela check-in bawaan setelah dipanggil (restaurants.checkin_window_minutes). */
     const val DEFAULT_CHECK_IN_WINDOW_MINUTES = 10
 }
+
+/** [peakHour] null kalau belum ada tiket hari ini. */
+data class DailySummary(val served: Int, val cancelled: Int, val noShow: Int, val peakHour: Int?)

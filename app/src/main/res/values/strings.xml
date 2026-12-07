@@ -699,4 +699,19 @@
     <string name="error_not_admin">This account cannot review applications.</string>
     <string name="error_not_pending">This application was already decided. Refresh the list.</string>
     <string name="error_rejection_note_required">Write a reason so the owner knows what to fix.</string>
+    <string name="action_directions">Directions</string>
+    <string name="directions_unavailable">No app can open maps</string>
+    <string name="active_queue_defer">Delay my turn</string>
+    <string name="active_queue_defer_message">You will move back up to %1$d places. This can only be done once.</string>
+    <string name="error_defer_not_allowed">Your turn can\'t be delayed (already used, or nobody is behind you).</string>
+    <string name="staff_add_walk_in">Add walk-in guest</string>
+    <string name="staff_walk_in_party">Party size</string>
+    <string name="staff_walk_in_confirm">Add</string>
+    <string name="staff_badge_walk_in">Walk-in</string>
+    <string name="staff_summary_title">Today</string>
+    <string name="staff_summary_served">Served</string>
+    <string name="staff_summary_cancelled">Cancelled</string>
+    <string name="staff_summary_no_show">No-show</string>
+    <string name="staff_summary_peak">Busiest hour: %1$02d:00 to %2$02d:00</string>
+    <string name="rating_new">New</string>
 </resources>

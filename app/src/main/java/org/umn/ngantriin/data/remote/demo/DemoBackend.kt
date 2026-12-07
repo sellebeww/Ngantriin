@@ -265,7 +265,7 @@ class DemoBackend(
             position = ahead + 1,
             estimatedWaitMinutes = QueueMath.estimatedWaitMinutes(
                 ahead,
-                restaurant.averageServiceMinutes
+                QueueMath.effectiveServiceMinutes(live, restaurant.averageServiceMinutes)
             ),
             currentServingNumber = QueueMath.currentServing(live)?.queueNumber,
             waitingCount = QueueMath.waitingCount(live)
@@ -326,6 +326,49 @@ class DemoBackend(
             status = QueueStatus.WAITING,
             note = note?.takeIf { it.isNotBlank() },
             joinedAt = Instant.now()
+        ).also { queues[it.id] = it }
+    }
+
+    /** Mencerminkan `defer_queue`. */
+    suspend fun deferQueue(userId: String, queueId: String): QueueEntry {
+        val restaurantId = queue(queueId).restaurantId
+        return mutate(restaurantId, userId) {
+            val mine = queues[queueId]?.takeIf { it.userId == userId } ?: error("QUEUE_NOT_FOUND")
+            val behind = queues.values
+                .filter {
+                    it.restaurantId == restaurantId && it.isWaitingToBeCalled &&
+                        it.ticketSequence > mine.ticketSequence
+                }
+                .sortedBy { it.ticketSequence }
+                .take(QueueMath.DEFER_PLACES)
+            if (!mine.canDefer || behind.isEmpty()) error("DEFER_NOT_ALLOWED")
+            var free = mine.ticketSequence
+            behind.forEach {
+                queues[it.id] = it.copy(ticketSequence = free)
+                free = it.ticketSequence
+            }
+            mine.copy(ticketSequence = free, deferredAt = Instant.now()).also { queues[it.id] = it }
+        }
+    }
+
+    /** Mencerminkan `staff_add_walk_in`. */
+    suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry = mutate(restaurantId, "") {
+        val restaurant = restaurants[restaurantId] ?: error("RESTAURANT_NOT_FOUND")
+        if (partySize !in 1..20) error("INVALID_PARTY_SIZE")
+        if (!restaurant.isActive) error("RESTAURANT_CLOSED")
+        val sequence = (lastIssuedSequence[restaurantId] ?: 0) + 1
+        lastIssuedSequence[restaurantId] = sequence
+        val now = Instant.now()
+        QueueEntry(
+            id = UUID.randomUUID().toString(),
+            restaurantId = restaurantId,
+            userId = "",
+            queueNumber = "${restaurant.queuePrefix}-${sequence.toString().padStart(3, '0')}",
+            ticketSequence = sequence,
+            partySize = partySize,
+            status = QueueStatus.CHECKED_IN,
+            joinedAt = now,
+            checkedInAt = now
         ).also { queues[it.id] = it }
     }
 
@@ -749,7 +792,7 @@ class DemoBackend(
             waitingCount = waiting,
             estimatedWaitMinutes = QueueMath.estimatedWaitForNewGroup(
                 live,
-                restaurant.averageServiceMinutes
+                QueueMath.effectiveServiceMinutes(live, restaurant.averageServiceMinutes)
             ),
             updatedAt = Instant.now()
         )

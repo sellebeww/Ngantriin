@@ -172,6 +172,27 @@ class QueueRepositoryImpl(
         entry
     }
 
+    override suspend fun deferQueue(queueId: String): Outcome<QueueEntry> = runCatchingOutcome {
+        val entry = remote.deferQueue(queueId)
+        queueDao.upsert(entry.toEntity())
+        syncPosition(entry.id)
+        syncRestaurant(entry.restaurantId)
+        entry
+    }
+
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int): Outcome<QueueEntry> =
+        runCatchingOutcome {
+            val entry = remote.addWalkIn(restaurantId, partySize)
+            queueDao.upsert(entry.toEntity())
+            syncRestaurantQueue(restaurantId)
+            entry
+        }
+
+    override fun observeTicketsSince(restaurantId: String, since: java.time.Instant): Flow<List<QueueEntry>> =
+        queueDao.observeSince(restaurantId, since)
+            .map { entities -> entities.map { it.toDomain() } }
+            .distinctUntilChanged()
+
     override fun wasLeftByCustomer(queueId: String): Boolean = queueId in leftByCustomer
 
     override suspend fun leaveQueue(queueId: String): Outcome<QueueEntry> {

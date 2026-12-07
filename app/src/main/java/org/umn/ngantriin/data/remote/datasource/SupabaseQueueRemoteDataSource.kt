@@ -50,6 +50,20 @@ class SupabaseQueueRemoteDataSource(
         parameters = buildJsonObject { put("p_queue_id", queueId) }
     ).decodeAs<QueueDto>().toDomain()
 
+    override suspend fun deferQueue(queueId: String): QueueEntry = client.postgrest.rpc(
+        function = "defer_queue",
+        parameters = buildJsonObject { put("p_queue_id", queueId) }
+    ).decodeAs<QueueDto>().toDomain()
+
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry =
+        client.postgrest.rpc(
+            function = "staff_add_walk_in",
+            parameters = buildJsonObject {
+                put("p_restaurant_id", restaurantId)
+                put("p_party_size", partySize)
+            }
+        ).decodeAs<QueueDto>().toDomain()
+
     override suspend fun checkIn(queueId: String, restaurantId: String, photo: ByteArray): QueueEntry {
         // check_in_queue memastikan objek ini ada di {restaurant_id}/{queue_id}/
         // sebelum mengizinkan CHECKED_IN.
@@ -142,7 +156,15 @@ class SupabaseQueueRemoteDataSource(
     override suspend fun fetchRestaurantQueue(restaurantId: String): List<QueueEntry> =
         client.from("queues")
             .select {
-                filter { eq("restaurant_id", restaurantId) }
+                filter {
+                    eq("restaurant_id", restaurantId)
+                    // Tiket aktif dan 24 jam terakhir saja: tanpa batas, respons
+                    // terpotong di 1000 baris tertua dan tiket baru hilang.
+                    or {
+                        isIn("status", activeStatuses)
+                        gte("joined_at", java.time.Instant.now().minus(java.time.Duration.ofHours(24)).toString())
+                    }
+                }
                 order("ticket_sequence", Order.ASCENDING)
             }
             .decodeList<QueueDto>()

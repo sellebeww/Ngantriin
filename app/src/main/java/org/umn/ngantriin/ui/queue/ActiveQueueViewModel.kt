@@ -93,6 +93,15 @@ class ActiveQueueViewModel(
     }
 
     /** Hanya sampai di sini setelah dialog konfirmasi. */
+    fun deferQueue() {
+        val queueId = uiState.value.queue?.entry?.id ?: return
+        viewModelScope.launch {
+            val outcome = queueRepository.deferQueue(queueId)
+            if (outcome is Outcome.Failure) events.send(ActiveQueueEvent.Failed(outcome.error))
+        }
+    }
+
+    /** Hanya sampai di sini setelah dialog konfirmasi. */
     fun leaveQueue() {
         val queueId = uiState.value.queue?.entry?.id ?: return
         if (leaving.value) return

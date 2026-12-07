@@ -105,6 +105,8 @@ interface AdminRemoteDataSource {
 interface QueueRemoteDataSource {
     suspend fun joinQueue(restaurantId: String, partySize: Int, note: String?): QueueEntry
     suspend fun leaveQueue(queueId: String): QueueEntry
+    suspend fun deferQueue(queueId: String): QueueEntry
+    suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry
 
     /**
      * Mengunggah foto check-in sekaligus memanggil `check_in_queue`.

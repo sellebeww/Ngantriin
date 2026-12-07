@@ -1,7 +1,5 @@
 package org.umn.ngantriin.ui.restaurant
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +53,7 @@ import org.umn.ngantriin.core.Formatters
 import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.Review
+import org.umn.ngantriin.ui.components.openDirections
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.FavoriteButton
 import org.umn.ngantriin.ui.components.InfoRow
@@ -172,13 +171,12 @@ fun RestaurantDetailScreen(
                         label = stringResource(R.string.restaurant_address),
                         value = restaurant.address,
                         valueColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable {
-                            val uri = Uri.parse(
-                                "https://www.google.com/maps/search/?api=1&query=" +
-                                    "${restaurant.latitude},${restaurant.longitude}"
-                            )
-                            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                        }
+                        modifier = Modifier.clickable { context.openDirections(restaurant) }
+                    )
+                    SecondaryButton(
+                        text = stringResource(R.string.action_directions),
+                        onClick = { context.openDirections(restaurant) },
+                        icon = Icons.Filled.NearMe
                     )
                     if (state.distanceMeters != null) {
                         InfoRow(

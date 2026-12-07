@@ -48,6 +48,15 @@ interface QueueRepository {
     /** Status aktif apa pun -> CANCELLED, tidak bisa kembali. */
     suspend fun leaveQueue(queueId: String): Outcome<QueueEntry>
 
+    /** Mundur beberapa rombongan tanpa kehilangan tiket, sekali per tiket. */
+    suspend fun deferQueue(queueId: String): Outcome<QueueEntry>
+
+    /** Staf mencatat tamu yang datang langsung. */
+    suspend fun addWalkIn(restaurantId: String, partySize: Int): Outcome<QueueEntry>
+
+    /** Semua tiket (termasuk yang selesai) sejak [since], untuk ringkasan staf. */
+    fun observeTicketsSince(restaurantId: String, since: java.time.Instant): Flow<List<QueueEntry>>
+
     /**
      * True kalau perangkat ini sendiri yang membatalkan [queueId], supaya tiket
      * CANCELLED bisa dibedakan dari yang dihapus restoran.

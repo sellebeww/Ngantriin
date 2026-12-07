@@ -167,7 +167,7 @@ Deno.serve(async (request) => {
 
   const tickets = live ?? [];
   const locales = await localesFor(
-    [...new Set([...tickets.map((t) => t.user_id), changed.user_id])],
+    [...new Set([...tickets.map((t) => t.user_id), changed.user_id])].filter(Boolean),
   );
 
   for (const ticket of tickets) {
@@ -251,6 +251,7 @@ async function deliver(
   context: MilestoneContext,
   quiet = false,
 ) {
+  if (!ticket.user_id) return; // tamu walk-in tidak punya akun
   const copy = copyFor(type, locale, context);
 
   // Index unique (queue_id, type) yang menjadi deduplikasi, konflik berarti

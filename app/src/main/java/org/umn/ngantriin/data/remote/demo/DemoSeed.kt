@@ -9,7 +9,7 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Data contoh mode demo. Sengaja sama persis dengan
- * supabase/migrations/0022_real_restaurants.sql (id dan koordinat sama), jadi
+ * supabase/migrations/0022 + 0023 (id dan koordinat sama), jadi
  * pindah ke backend asli tidak mengubah apa yang terlihat di layar.
  */
 object DemoSeed {
@@ -96,45 +96,6 @@ object DemoSeed {
             queuePrefix = "F", queueCapacity = 40, checkInRadiusMeters = 250
         ),
         Restaurant(
-            id = "00000007-0000-4000-8000-000000000000",
-            name = "Dermaga Makassar Seafood",
-            description = "Restoran seafood dengan menu khas Makassar.",
-            category = "Seafood",
-            address = "The Breeze BSD, Tangerang Selatan",
-            latitude = -6.301300, longitude = 106.652700,
-            imageUrl = "https://anakjajan.com/wp-content/uploads/2016/03/dscf7650.jpg?w=1200",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 4,
-            queuePrefix = "G", queueCapacity = 40, checkInRadiusMeters = 250
-        ),
-        Restaurant(
-            id = "00000008-0000-4000-8000-000000000000",
-            name = "The Kluwih Heritage",
-            description = "Restoran keluarga dengan sajian Nusantara.",
-            category = "Indonesian",
-            address = "BSD Grand Boulevard, Tangerang Selatan",
-            latitude = -6.304000, longitude = 106.646000,
-            imageUrl = "https://ak-d.tripcdn.com/images/1mi3z224x98g6h47905C0_W_640_0_R5_Q80.jpg?proc=source%2Ftrip",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 4,
-            queuePrefix = "H", queueCapacity = 40, checkInRadiusMeters = 250
-        ),
-        Restaurant(
-            id = "00000009-0000-4000-8000-000000000000",
-            name = "Pondok Kemangi",
-            description = "Menu seafood, ikan, dan masakan Indonesia.",
-            category = "Seafood",
-            address = "Kawasan Raya Serpong, BSD, Tangerang Selatan",
-            latitude = -6.290000, longitude = 106.668000,
-            imageUrl = "https://www.goersapp.com/blog/wp-content/uploads/2025/01/Pondok-Kemangi.webp",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 3,
-            queuePrefix = "I", queueCapacity = 45, checkInRadiusMeters = 250
-        ),
-        Restaurant(
             id = "0000000a-0000-4000-8000-000000000000",
             name = "Permata 99 Chinese Food & Seafood",
             description = "Chinese food dan seafood, termasuk menu kepiting.",
@@ -187,19 +148,6 @@ object DemoSeed {
             queuePrefix = "M", queueCapacity = 50, checkInRadiusMeters = 250
         ),
         Restaurant(
-            id = "0000000e-0000-4000-8000-000000000000",
-            name = "Gubug Makan Mang Engking",
-            description = "Masakan Sunda dan seafood dengan tempat duduk berbentuk saung.",
-            category = "Sundanese",
-            address = "Pondok Cabe, Tangerang Selatan",
-            latitude = -6.337000, longitude = 106.761000,
-            imageUrl = "https://img3.restaurantguru.com/c511-Restaurant-Gubug-Makan-Mang-Engking-Pondok-Cabe-dishes.jpg",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 4,
-            queuePrefix = "N", queueCapacity = 60, checkInRadiusMeters = 250
-        ),
-        Restaurant(
             id = "0000000f-0000-4000-8000-000000000000",
             name = "Social House",
             description = "Restoran modern untuk makan bersama dan dinner.",
@@ -211,45 +159,6 @@ object DemoSeed {
             openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
             isOpen = true, averageServiceMinutes = 5,
             queuePrefix = "O", queueCapacity = 50, checkInRadiusMeters = 250
-        ),
-        Restaurant(
-            id = "00000010-0000-4000-8000-000000000000",
-            name = "Seribu Rasa",
-            description = "Masakan Nusantara dan Asia Tenggara.",
-            category = "Indonesian",
-            address = "Menteng, Jakarta Pusat",
-            latitude = -6.189000, longitude = 106.832000,
-            imageUrl = "https://lh3.googleusercontent.com/d/11tw0TvbFRk7pEJL4m5jg0mnCKE51MMS3",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 4,
-            queuePrefix = "P", queueCapacity = 40, checkInRadiusMeters = 250
-        ),
-        Restaurant(
-            id = "00000011-0000-4000-8000-000000000000",
-            name = "Plataran Menteng",
-            description = "Restoran Indonesia dengan suasana premium.",
-            category = "Indonesian",
-            address = "Menteng, Jakarta Pusat",
-            latitude = -6.198000, longitude = 106.832000,
-            imageUrl = "https://plataran.com/wp-content/uploads/2024/09/BY9P5682-1.jpg",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 5,
-            queuePrefix = "Q", queueCapacity = 40, checkInRadiusMeters = 250
-        ),
-        Restaurant(
-            id = "00000012-0000-4000-8000-000000000000",
-            name = "SEMAJA",
-            description = "Restoran modern dengan sajian Indonesia.",
-            category = "Indonesian",
-            address = "Menteng, Jakarta Pusat",
-            latitude = -6.196000, longitude = 106.834000,
-            imageUrl = "https://industrycdn.twic.pics/uploads/berita/detail/94840.jpg",
-            rating = 0.0, ratingCount = 0,
-            openingTime = LocalTime.of(10, 0), closingTime = LocalTime.of(22, 0),
-            isOpen = true, averageServiceMinutes = 4,
-            queuePrefix = "R", queueCapacity = 40, checkInRadiusMeters = 250
         ),
         Restaurant(
             id = "00000013-0000-4000-8000-000000000000",
@@ -317,18 +226,11 @@ object DemoSeed {
         "staff.meatme@ngantriin.id" to "00000004-0000-4000-8000-000000000000",
         "staff.sushitei@ngantriin.id" to "00000005-0000-4000-8000-000000000000",
         "staff.jitlada@ngantriin.id" to "00000006-0000-4000-8000-000000000000",
-        "staff.dermaga@ngantriin.id" to "00000007-0000-4000-8000-000000000000",
-        "staff.kluwih@ngantriin.id" to "00000008-0000-4000-8000-000000000000",
-        "staff.kemangi@ngantriin.id" to "00000009-0000-4000-8000-000000000000",
         "staff.permata99@ngantriin.id" to "0000000a-0000-4000-8000-000000000000",
         "staff.pangeran@ngantriin.id" to "0000000b-0000-4000-8000-000000000000",
         "staff.bandar@ngantriin.id" to "0000000c-0000-4000-8000-000000000000",
         "staff.talaga@ngantriin.id" to "0000000d-0000-4000-8000-000000000000",
-        "staff.mangengking@ngantriin.id" to "0000000e-0000-4000-8000-000000000000",
         "staff.socialhouse@ngantriin.id" to "0000000f-0000-4000-8000-000000000000",
-        "staff.seriburasa@ngantriin.id" to "00000010-0000-4000-8000-000000000000",
-        "staff.plataran@ngantriin.id" to "00000011-0000-4000-8000-000000000000",
-        "staff.semaja@ngantriin.id" to "00000012-0000-4000-8000-000000000000",
         "staff.union@ngantriin.id" to "00000013-0000-4000-8000-000000000000",
         "staff.haka@ngantriin.id" to "00000014-0000-4000-8000-000000000000",
         "staff.mcd@ngantriin.id" to "00000015-0000-4000-8000-000000000000",
@@ -358,18 +260,11 @@ object DemoSeed {
         "00000004-0000-4000-8000-000000000000" to 7,
         "00000005-0000-4000-8000-000000000000" to 0,
         "00000006-0000-4000-8000-000000000000" to 2,
-        "00000007-0000-4000-8000-000000000000" to 5,
-        "00000008-0000-4000-8000-000000000000" to 3,
-        "00000009-0000-4000-8000-000000000000" to 8,
         "0000000a-0000-4000-8000-000000000000" to 1,
         "0000000b-0000-4000-8000-000000000000" to 9,
         "0000000c-0000-4000-8000-000000000000" to 12,
         "0000000d-0000-4000-8000-000000000000" to 4,
-        "0000000e-0000-4000-8000-000000000000" to 10,
         "0000000f-0000-4000-8000-000000000000" to 6,
-        "00000010-0000-4000-8000-000000000000" to 3,
-        "00000011-0000-4000-8000-000000000000" to 2,
-        "00000012-0000-4000-8000-000000000000" to 0,
         "00000013-0000-4000-8000-000000000000" to 14,
         "00000014-0000-4000-8000-000000000000" to 3,
         "00000015-0000-4000-8000-000000000000" to 5,
@@ -384,18 +279,11 @@ object DemoSeed {
         "00000004-0000-4000-8000-000000000000" to 9,
         "00000005-0000-4000-8000-000000000000" to 0,
         "00000006-0000-4000-8000-000000000000" to 5,
-        "00000007-0000-4000-8000-000000000000" to 8,
-        "00000008-0000-4000-8000-000000000000" to 6,
-        "00000009-0000-4000-8000-000000000000" to 14,
         "0000000a-0000-4000-8000-000000000000" to 3,
         "0000000b-0000-4000-8000-000000000000" to 15,
         "0000000c-0000-4000-8000-000000000000" to 22,
         "0000000d-0000-4000-8000-000000000000" to 7,
-        "0000000e-0000-4000-8000-000000000000" to 18,
         "0000000f-0000-4000-8000-000000000000" to 10,
-        "00000010-0000-4000-8000-000000000000" to 4,
-        "00000011-0000-4000-8000-000000000000" to 6,
-        "00000012-0000-4000-8000-000000000000" to 0,
         "00000013-0000-4000-8000-000000000000" to 25,
         "00000014-0000-4000-8000-000000000000" to 5,
         "00000015-0000-4000-8000-000000000000" to 12,
@@ -423,7 +311,7 @@ object DemoSeed {
                 restaurant = restaurant,
                 sequence = sequence,
                 status = if (isAtTheTable) QueueStatus.TABLE_READY else QueueStatus.COMPLETED,
-                joinedAt = now.minus((served - sequence + waiting + 1) * 4L, ChronoUnit.MINUTES)
+                joinedAt = now.minus((served - sequence + waiting + 1) * restaurant.averageServiceMinutes.toLong(), ChronoUnit.MINUTES)
             )
         }
 
@@ -433,7 +321,7 @@ object DemoSeed {
                 restaurant = restaurant,
                 sequence = sequence,
                 status = QueueStatus.WAITING,
-                joinedAt = now.minus((waiting - offset + 1) * 4L, ChronoUnit.MINUTES)
+                joinedAt = now.minus((waiting - offset + 1) * restaurant.averageServiceMinutes.toLong(), ChronoUnit.MINUTES)
             )
         }
 

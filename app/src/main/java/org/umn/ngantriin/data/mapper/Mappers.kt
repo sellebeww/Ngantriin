@@ -134,7 +134,7 @@ fun QueueStatsDto.toDomain() = QueueStats(
 fun QueueDto.toDomain() = QueueEntry(
     id = id,
     restaurantId = restaurantId,
-    userId = userId,
+    userId = userId.orEmpty(),
     queueNumber = queueNumber,
     ticketSequence = ticketSequence,
     partySize = partySize,
@@ -148,7 +148,8 @@ fun QueueDto.toDomain() = QueueEntry(
     checkInPhotoUrl = checkInPhotoUrl,
     checkInDeadline = parseTimestampOrNull(checkInDeadline),
     tableReadyAt = parseTimestampOrNull(tableReadyAt),
-    expiredAt = parseTimestampOrNull(expiredAt)
+    expiredAt = parseTimestampOrNull(expiredAt),
+    deferredAt = parseTimestampOrNull(deferredAt)
 )
 
 fun ReviewDto.toDomain(authorName: String? = null) = Review(
@@ -227,7 +228,8 @@ fun QueueEntry.toEntity() = QueueEntryEntity(
     checkInPhotoUrl = checkInPhotoUrl,
     checkInDeadline = checkInDeadline,
     tableReadyAt = tableReadyAt,
-    expiredAt = expiredAt
+    expiredAt = expiredAt,
+    deferredAt = deferredAt
 )
 
 fun Review.toEntity() = ReviewEntity(
@@ -305,7 +307,8 @@ fun QueueEntryEntity.toDomain() = QueueEntry(
     checkInPhotoUrl = checkInPhotoUrl,
     checkInDeadline = checkInDeadline,
     tableReadyAt = tableReadyAt,
-    expiredAt = expiredAt
+    expiredAt = expiredAt,
+    deferredAt = deferredAt
 )
 
 fun ReviewEntity.toDomain() = Review(

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -174,34 +176,45 @@ fun DemoStaffAccounts(onPick: (String) -> Unit, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            DemoSeed.ADMIN_EMAILS.forEach { email ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPick(email) }
-                        .padding(vertical = Spacing.sm)
-                ) {
-                    Text(stringResource(R.string.auth_demo_admin_name), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        email,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            // Kotak setinggi tetap: daftar panjang di-scroll di dalamnya, bukan memanjangkan halaman.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.sm)
+                    .heightIn(max = 240.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.md)
+            ) {
+                DemoSeed.ADMIN_EMAILS.forEach { email ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(email) }
+                            .padding(vertical = Spacing.sm)
+                    ) {
+                        Text(stringResource(R.string.auth_demo_admin_name), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            email,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-            }
-            DemoSeed.STAFF_ACCOUNTS.forEach { (email, restaurantId) ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPick(email) }
-                        .padding(vertical = Spacing.sm)
-                ) {
-                    Text(names[restaurantId].orEmpty(), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        email,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                DemoSeed.STAFF_ACCOUNTS.forEach { (email, restaurantId) ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(email) }
+                            .padding(vertical = Spacing.sm)
+                    ) {
+                        Text(names[restaurantId].orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            email,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

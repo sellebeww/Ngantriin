@@ -59,6 +59,9 @@ import org.umn.ngantriin.ui.components.DangerTextButton
 import org.umn.ngantriin.ui.components.EmptyState
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.OfflineBanner
+import org.umn.ngantriin.ui.components.openDirections
+import org.umn.ngantriin.domain.model.QueueMath
+import androidx.compose.material.icons.filled.NearMe
 import org.umn.ngantriin.ui.components.PrimaryButton
 import org.umn.ngantriin.ui.components.QueueStatusPill
 import org.umn.ngantriin.ui.components.SecondaryButton
@@ -91,6 +94,7 @@ fun ActiveQueueScreen(
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmLeave by remember { mutableStateOf(false) }
+    var confirmDefer by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
@@ -109,6 +113,19 @@ fun ActiveQueueScreen(
                 viewModel.leaveQueue()
             },
             onDismiss = { confirmLeave = false }
+        )
+    }
+
+    if (confirmDefer) {
+        ConfirmDialog(
+            title = stringResource(R.string.active_queue_defer),
+            message = stringResource(R.string.active_queue_defer_message, QueueMath.DEFER_PLACES),
+            confirmLabel = stringResource(R.string.active_queue_defer),
+            onConfirm = {
+                confirmDefer = false
+                viewModel.deferQueue()
+            },
+            onDismiss = { confirmDefer = false }
         )
     }
 
@@ -137,7 +154,8 @@ fun ActiveQueueScreen(
                 onViewRestaurant = onViewRestaurant,
                 onCheckIn = onCheckIn,
                 onCountdownFinished = viewModel::onCheckInWindowClosed,
-                onLeave = { confirmLeave = true }
+                onLeave = { confirmLeave = true },
+                onDefer = { confirmDefer = true }
             )
         }
     }
@@ -150,7 +168,8 @@ private fun ActiveQueueContent(
     onViewRestaurant: (String) -> Unit,
     onCheckIn: (String) -> Unit,
     onCountdownFinished: () -> Unit,
-    onLeave: () -> Unit
+    onLeave: () -> Unit,
+    onDefer: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -243,6 +262,25 @@ private fun ActiveQueueContent(
                 text = stringResource(R.string.active_queue_view_restaurant),
                 onClick = { onViewRestaurant(queue.restaurant.id) },
                 icon = Icons.Filled.Storefront
+            )
+        }
+
+        if (queue.status != QueueStatus.TABLE_READY && queue.status != QueueStatus.CHECKED_IN) {
+            val context = LocalContext.current
+            Spacer(Modifier.height(Spacing.md))
+            SecondaryButton(
+                text = stringResource(R.string.action_directions),
+                onClick = { context.openDirections(queue.restaurant) },
+                icon = Icons.Filled.NearMe
+            )
+        }
+
+        if (queue.entry.canDefer) {
+            Spacer(Modifier.height(Spacing.md))
+            SecondaryButton(
+                text = stringResource(R.string.active_queue_defer),
+                onClick = onDefer,
+                icon = Icons.Filled.Timer
             )
         }
 
