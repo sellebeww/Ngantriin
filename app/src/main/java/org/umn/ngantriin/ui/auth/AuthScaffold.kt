@@ -2,12 +2,6 @@ package org.umn.ngantriin.ui.auth
 
 import androidx.compose.foundation.background
 import org.umn.ngantriin.data.remote.demo.DemoSeed
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
@@ -144,79 +138,50 @@ fun DemoModeNotice(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Login contoh admin dan staf, satu per restoran. Mengetuk baris mengisi email
- * ke form. Dilipat secara default supaya 22 baris tidak mendorong form ke bawah.
- */
+/** Akun contoh admin dan staf resto; sekali ketuk langsung masuk. */
 @Composable
-fun DemoStaffAccounts(onPick: (String) -> Unit, modifier: Modifier = Modifier) {
-    var expanded by remember { mutableStateOf(false) }
+fun DemoAccounts(onPick: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     val names = DemoSeed.RESTAURANTS.associate { it.id to it.name }
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
+    Column(modifier = modifier.fillMaxWidth().padding(top = Spacing.md)) {
+        Text(stringResource(R.string.auth_demo_admin_title), style = MaterialTheme.typography.titleSmall)
+        DemoSeed.ADMIN_EMAILS.forEach { email ->
+            DemoAccountRow(stringResource(R.string.auth_demo_admin_name), email, enabled, onPick)
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        Text(
+            text = stringResource(R.string.auth_demo_staff_title, DemoSeed.STAFF_ACCOUNTS.size),
+            style = MaterialTheme.typography.titleSmall
+        )
+        // Kotak setinggi tetap: daftar panjang di-scroll di dalamnya, bukan memanjangkan halaman.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .padding(vertical = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(top = Spacing.sm)
+                .heightIn(max = 240.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.md)
         ) {
-            Text(
-                text = stringResource(R.string.auth_demo_staff_title, DemoSeed.STAFF_ACCOUNTS.size),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = null
-            )
-        }
-        if (expanded) {
-            Text(
-                text = stringResource(R.string.auth_demo_staff_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            // Kotak setinggi tetap: daftar panjang di-scroll di dalamnya, bukan memanjangkan halaman.
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.sm)
-                    .heightIn(max = 240.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.md)
-            ) {
-                DemoSeed.ADMIN_EMAILS.forEach { email ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onPick(email) }
-                            .padding(vertical = Spacing.sm)
-                    ) {
-                        Text(stringResource(R.string.auth_demo_admin_name), style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            email,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                DemoSeed.STAFF_ACCOUNTS.forEach { (email, restaurantId) ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onPick(email) }
-                            .padding(vertical = Spacing.sm)
-                    ) {
-                        Text(names[restaurantId].orEmpty(), style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            email,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+            DemoSeed.STAFF_ACCOUNTS.forEach { (email, restaurantId) ->
+                DemoAccountRow(names[restaurantId].orEmpty(), email, enabled, onPick)
             }
         }
+    }
+}
+
+@Composable
+private fun DemoAccountRow(name: String, email: String, enabled: Boolean, onPick: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onPick(email) }
+            .padding(vertical = Spacing.sm)
+    ) {
+        Text(name, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            email,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

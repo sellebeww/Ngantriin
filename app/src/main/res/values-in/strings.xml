@@ -189,9 +189,9 @@
     <string name="auth_email_placeholder">kamu@contoh.com</string>
     <string name="auth_password_label">Kata Sandi</string>
     <string name="auth_demo_mode_title">Mode contoh</string>
-    <string name="auth_demo_staff_title">Akun staf contoh (%1$d restoran)</string>
+    <string name="auth_demo_staff_title">Akun staf resto (%1$d restoran)</string>
+    <string name="auth_demo_admin_title">Admin</string>
     <string name="auth_demo_admin_name">Admin (meninjau pengajuan restoran)</string>
-    <string name="auth_demo_staff_hint">Ketuk untuk mengisi email. Tiap akun hanya mengelola restorannya sendiri.</string>
     <string name="auth_demo_mode_body">Di mode contoh kamu bisa masuk sebagai siapa saja: email apa pun diterima dan kata sandi tidak diverifikasi. Email biasa masuk sebagai pelanggan; pakai akun staf di bawah untuk mengelola antrean satu restoran.</string>
 
     <!-- Layar login -->

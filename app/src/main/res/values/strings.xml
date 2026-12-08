@@ -201,9 +201,9 @@
     <string name="auth_email_placeholder">you@example.com</string>
     <string name="auth_password_label">Password</string>
     <string name="auth_demo_mode_title">Sample mode</string>
-    <string name="auth_demo_staff_title">Sample staff accounts (%1$d restaurants)</string>
+    <string name="auth_demo_staff_title">Restaurant staff accounts (%1$d restaurants)</string>
+    <string name="auth_demo_admin_title">Admin</string>
     <string name="auth_demo_admin_name">Admin (reviews restaurant applications)</string>
-    <string name="auth_demo_staff_hint">Tap to fill in the email. Each account manages only its own restaurant.</string>
     <string name="auth_demo_mode_body">In sample mode you can sign in as anyone: any email is accepted and passwords are not verified. A regular email signs in as a customer; use a staff account below to manage one restaurant\'s queue.</string>
 
     <!-- Layar login -->

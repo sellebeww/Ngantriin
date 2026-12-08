@@ -45,7 +45,7 @@ fun LoginScreen(
     ) {
         if (viewModel.isDemoMode) {
             DemoModeNotice()
-            DemoStaffAccounts(onPick = viewModel::onEmailChange)
+            DemoAccounts(onPick = viewModel::signInDemo, enabled = !state.isSubmitting)
             Spacer(Modifier.height(Spacing.xl))
         }
 

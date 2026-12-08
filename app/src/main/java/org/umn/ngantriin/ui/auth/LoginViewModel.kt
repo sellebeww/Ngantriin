@@ -44,6 +44,13 @@ class LoginViewModel(
         _uiState.update { it.copy(password = value, passwordError = null, error = null) }
     }
 
+    /** Hanya untuk mode contoh, yang tidak memverifikasi kata sandi. */
+    fun signInDemo(email: String) {
+        if (!isDemoMode || _uiState.value.isSubmitting) return
+        _uiState.update { it.copy(email = email, password = "demo1234", emailError = null, passwordError = null) }
+        signIn()
+    }
+
     /**
      * Navigasi tidak dipicu dari sini: flow sesi adalah sumber tunggal untuk
      * posisi aplikasi, jadi login yang berhasil cukup membiarkan flow itu
