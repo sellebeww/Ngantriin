@@ -258,7 +258,8 @@ class DemoAdminRemoteDataSource(
 
 class DemoQueueRemoteDataSource(
     private val backend: DemoBackend,
-    private val auth: AuthRemoteDataSource
+    private val auth: AuthRemoteDataSource,
+    private val checkInDir: File = File(System.getProperty("java.io.tmpdir"), "demo-checkins")
 ) : QueueRemoteDataSource {
 
     private fun requireUser(): String = auth.currentUserId() ?: error("NOT_AUTHENTICATED")
@@ -280,11 +281,12 @@ class DemoQueueRemoteDataSource(
         return backend.addWalkIn(restaurantId, partySize, clientRef)
     }
 
-    // Mode demo tidak punya Storage asli, jadi byte foto dibuang di sini.
-    // Yang penting untuk menguji state machine: checkIn() tetap mewajibkan
-    // referensi foto yang tidak kosong, sama seperti RPC aslinya.
-    override suspend fun checkIn(queueId: String, restaurantId: String, photo: ByteArray): QueueEntry =
-        backend.checkIn(requireUser(), queueId, photoUrl = "demo-checkin-photo:$queueId")
+    // Mode demo tidak punya Storage asli, jadi foto disimpan di HP ini supaya staf bisa melihatnya.
+    override suspend fun checkIn(queueId: String, restaurantId: String, photo: ByteArray): QueueEntry {
+        val file = File(checkInDir.apply { mkdirs() }, "$queueId.jpg")
+        file.writeBytes(photo)
+        return backend.checkIn(requireUser(), queueId, photoUrl = Uri.fromFile(file).toString())
+    }
 
     override suspend fun resolveCheckInPhotoUrl(photoUrl: String): String = photoUrl
 

@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -77,6 +78,7 @@ fun StaffCustomerDetailScreen(
     val entry = state.entries.firstOrNull { it.id == queueId }
     var resolvedPhotoUrl by remember { mutableStateOf<String?>(null) }
     var showPhoto by remember { mutableStateOf(false) }
+    var photoFailed by remember { mutableStateOf(false) }
     var confirmCancel by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
@@ -103,7 +105,9 @@ fun StaffCustomerDetailScreen(
     LaunchedEffect(showPhoto, entry?.checkInPhotoUrl) {
         val photoRef = entry?.checkInPhotoUrl
         if (showPhoto && photoRef != null) {
+            photoFailed = false
             resolvedPhotoUrl = viewModel.resolveCheckInPhotoUrl(photoRef)
+            photoFailed = resolvedPhotoUrl == null
         }
     }
 
@@ -331,12 +335,21 @@ fun StaffCustomerDetailScreen(
                 ) {
                     Box {
                         val url = resolvedPhotoUrl
-                        if (url == null) {
+                        if (photoFailed) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = stringResource(R.string.staff_checkin_photo_failed),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(Spacing.xl)
+                                )
+                            }
+                        } else if (url == null) {
                             FullScreenLoader(Modifier.aspectRatio(1f))
                         } else {
                             AsyncImage(
                                 model = url,
                                 contentDescription = stringResource(R.string.cd_checkin_photo_view),
+                                onError = { photoFailed = true },
                                 modifier = Modifier.fillMaxWidth().aspectRatio(1f)
                             )
                         }

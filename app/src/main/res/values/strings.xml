@@ -736,4 +736,5 @@
         <item quantity="one">Offline. %d change will sync later</item>
         <item quantity="other">Offline. %d changes will sync later</item>
     </plurals>
+    <string name="staff_checkin_photo_failed">Couldn\'t load the photo. Close and try again.</string>
 </resources>

@@ -116,7 +116,7 @@ class AppContainer(private val context: Context) {
 
     private val queueRemote: QueueRemoteDataSource by lazy {
         supabase?.let { SupabaseQueueRemoteDataSource(it) }
-            ?: DemoQueueRemoteDataSource(demoBackend, authRemote)
+            ?: DemoQueueRemoteDataSource(demoBackend, authRemote, File(context.filesDir, "demo-checkins"))
     }
 
     private val reviewRemote: ReviewRemoteDataSource by lazy {

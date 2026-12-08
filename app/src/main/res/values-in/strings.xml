@@ -717,4 +717,5 @@
     <plurals name="sync_offline_pending">
         <item quantity="other">Offline. %d perubahan dikirim nanti</item>
     </plurals>
+    <string name="staff_checkin_photo_failed">Foto tidak bisa dimuat. Tutup lalu coba lagi.</string>
 </resources>
