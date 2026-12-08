@@ -41,6 +41,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import org.umn.ngantriin.R
+import org.umn.ngantriin.core.AppError
+import org.umn.ngantriin.ui.components.ConfirmDialog
 import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.domain.model.QueueStatus
 import org.umn.ngantriin.ui.components.BottomAnchoredColumn
@@ -60,6 +62,7 @@ fun StaffCustomerDetailScreen(
     queueId: String,
     restaurantId: String,
     onBack: () -> Unit,
+    onMessage: (AppError) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val viewModel = containerViewModel(key = "staff-customer-$queueId") { container ->
@@ -74,6 +77,28 @@ fun StaffCustomerDetailScreen(
     val entry = state.entries.firstOrNull { it.id == queueId }
     var resolvedPhotoUrl by remember { mutableStateOf<String?>(null) }
     var showPhoto by remember { mutableStateOf(false) }
+    var confirmCancel by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.eventFlow.collect { event ->
+            if (event is StaffEvent.Failed) onMessage(event.error)
+        }
+    }
+
+    if (confirmCancel && entry != null) {
+        ConfirmDialog(
+            title = stringResource(R.string.staff_cancel_title, entry.queueNumber),
+            message = stringResource(R.string.staff_cancel_message),
+            confirmLabel = stringResource(R.string.staff_cancel_confirm),
+            dismissLabel = stringResource(R.string.staff_cancel_keep),
+            destructive = true,
+            onConfirm = {
+                confirmCancel = false
+                viewModel.updateStatus(entry.id, QueueStatus.CANCELLED)
+            },
+            onDismiss = { confirmCancel = false }
+        )
+    }
 
     LaunchedEffect(showPhoto, entry?.checkInPhotoUrl) {
         val photoRef = entry?.checkInPhotoUrl
@@ -239,7 +264,7 @@ fun StaffCustomerDetailScreen(
                     Spacer(Modifier.height(Spacing.md))
                     SecondaryButton(
                         text = stringResource(R.string.staff_remove_from_queue),
-                        onClick = { viewModel.updateStatus(entry.id, QueueStatus.CANCELLED) },
+                        onClick = { confirmCancel = true },
                         enabled = !state.isWorking
                     )
                 }
@@ -254,7 +279,7 @@ fun StaffCustomerDetailScreen(
                     Spacer(Modifier.height(Spacing.md))
                     SecondaryButton(
                         text = stringResource(R.string.staff_action_no_show),
-                        onClick = { viewModel.updateStatus(entry.id, QueueStatus.CANCELLED) },
+                        onClick = { confirmCancel = true },
                         enabled = !state.isWorking
                     )
                 }
@@ -268,7 +293,7 @@ fun StaffCustomerDetailScreen(
                     Spacer(Modifier.height(Spacing.md))
                     SecondaryButton(
                         text = stringResource(R.string.staff_remove_from_queue),
-                        onClick = { viewModel.updateStatus(entry.id, QueueStatus.CANCELLED) },
+                        onClick = { confirmCancel = true },
                         enabled = !state.isWorking
                     )
                 }
@@ -282,7 +307,7 @@ fun StaffCustomerDetailScreen(
                     Spacer(Modifier.height(Spacing.md))
                     SecondaryButton(
                         text = stringResource(R.string.staff_action_no_show),
-                        onClick = { viewModel.updateStatus(entry.id, QueueStatus.CANCELLED) },
+                        onClick = { confirmCancel = true },
                         enabled = !state.isWorking
                     )
                 }

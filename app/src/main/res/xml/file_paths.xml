@@ -5,4 +5,6 @@
          diunggah, dibersihkan sistem bersama cache lainnya.
     -->
     <cache-path name="checkin_photos" path="checkin/"/>
+    <!-- Dokumen usaha mode contoh, dibuka admin di aplikasi PDF. -->
+    <files-path name="demo_proofs" path="demo-proofs/"/>
 </paths>

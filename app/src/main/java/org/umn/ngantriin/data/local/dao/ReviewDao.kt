@@ -15,6 +15,10 @@ interface ReviewDao {
     @Upsert
     suspend fun upsert(review: ReviewEntity)
 
+    /** Mode contoh memuat ulang ulasannya dari sini. */
+    @Query("SELECT * FROM reviews")
+    suspend fun all(): List<ReviewEntity>
+
     @Query("SELECT * FROM reviews WHERE restaurantId = :restaurantId ORDER BY createdAt DESC")
     fun observeForRestaurant(restaurantId: String): Flow<List<ReviewEntity>>
 

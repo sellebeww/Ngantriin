@@ -55,7 +55,7 @@ data class RestaurantDetailUiState(
     val hasQueueElsewhere: Boolean
         get() = activeQueue != null && activeQueue.restaurant.id != restaurant?.id
 
-    val isOpen: Boolean get() = restaurant?.isAcceptingQueue() == true
+    val isOpen: Boolean get() = restaurant?.isActive == true && restaurant.isAcceptingQueue()
 
     /** Ada kursi kosong sekarang, belum perlu antre. */
     val hasAvailableSeats: Boolean get() = restaurant?.hasAvailableSeats == true

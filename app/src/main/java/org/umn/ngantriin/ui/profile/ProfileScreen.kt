@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.umn.ngantriin.R
+import org.umn.ngantriin.core.Validators
 import org.umn.ngantriin.di.LocalAppContainer
 import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.domain.model.UserRole
@@ -184,6 +185,7 @@ fun ProfileScreen(
                             text = stringResource(R.string.action_save),
                             onClick = viewModel::saveProfile,
                             loading = state.isSaving,
+                            enabled = !state.isSaving && Validators.nameError(state.editedName) == null,
                             modifier = Modifier.weight(1f)
                         )
                     }

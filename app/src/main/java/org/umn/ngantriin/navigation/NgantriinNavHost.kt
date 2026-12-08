@@ -340,7 +340,8 @@ fun NgantriinNavHost(
             StaffCustomerDetailScreen(
                 queueId = entry.arguments?.getString(Routes.ARG_QUEUE_ID).orEmpty(),
                 restaurantId = entry.arguments?.getString(Routes.ARG_RESTAURANT_ID).orEmpty(),
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onMessage = showError
             )
         }
     }

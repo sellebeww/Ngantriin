@@ -147,7 +147,7 @@ class AppContainer(private val context: Context) {
     // --- Repositories --------------------------------------------------------
 
     val authRepository: AuthRepository by lazy {
-        AuthRepositoryImpl(authRemote, database, preferences, { outbox }, applicationScope)
+        AuthRepositoryImpl(authRemote, database, preferences, { outbox }, applicationScope, roomIsBackend = isDemoMode)
     }
 
     val restaurantRepository: RestaurantRepository by lazy {

@@ -3,6 +3,8 @@ package org.umn.ngantriin.ui.admin
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -135,8 +137,16 @@ fun AdminApplicationScreen(
                     onOpenPdf = { document ->
                         viewModel.openDocument(document) { url ->
                             try {
+                                // Berkas mode contoh ada di file:// yang dilarang keluar aplikasi.
+                                val uri = Uri.parse(url).let {
+                                    if (it.scheme != "file") it else FileProvider.getUriForFile(
+                                        context, "${context.packageName}.fileprovider", File(it.path.orEmpty())
+                                    )
+                                }
                                 context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    Intent(Intent.ACTION_VIEW, uri).addFlags(
+                                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                    )
                                 )
                             } catch (_: ActivityNotFoundException) {
                                 onMessage(AppError.Unknown("no viewer"))

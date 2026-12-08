@@ -96,6 +96,11 @@ class DemoBackend(
 
             applyRegistry()
 
+            database.reviewDao().all().forEach { reviews[it.id] = it.toDomain() }
+            reviews.values.map { it.restaurantId }.distinct()
+                .filter { it in restaurants }
+                .forEach { recomputeRating(it) }
+
             restaurants.keys.forEach { restaurantId ->
                 val cached = database.queueDao().findAllForRestaurant(restaurantId)
                 if (cached.isEmpty()) {

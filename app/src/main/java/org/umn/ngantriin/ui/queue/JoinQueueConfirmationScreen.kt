@@ -78,7 +78,8 @@ fun JoinQueueConfirmationScreen(
     )
 
     if (queue == null) {
-        if (state.isLoading) FullScreenLoader(modifier.fillMaxSize()) else onViewMyQueue()
+        // Navigasi lewat effect: dari composition bisa terpanggil berkali-kali dan pop berlebihan.
+        if (state.isLoading) FullScreenLoader(modifier.fillMaxSize()) else LaunchedEffect(Unit) { onViewMyQueue() }
         return
     }
 

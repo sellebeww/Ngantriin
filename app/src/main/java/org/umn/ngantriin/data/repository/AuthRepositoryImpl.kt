@@ -30,7 +30,9 @@ class AuthRepositoryImpl(
     private val database: NgantriinDatabase,
     private val preferences: UserPreferencesDataStore,
     private val outbox: () -> Outbox,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    /** Mode contoh: tiket dan ulasan di Room adalah satu-satunya salinan, bukan cache. */
+    private val roomIsBackend: Boolean = false
 ) : AuthRepository {
 
     private val cachedUser = MutableStateFlow<User?>(null)
@@ -122,9 +124,11 @@ class AuthRepositoryImpl(
         // Keluar secara eksplisit adalah satu-satunya saat yang tepat untuk membuang
         // cache: membiarkan tiket akun lain di perangkat membingungkan dan
         // sedikit membocorkan privasi.
-        database.queueDao().clear()
+        if (!roomIsBackend) {
+            database.queueDao().clear()
+            database.reviewDao().clear()
+        }
         database.notificationDao().clear()
-        database.reviewDao().clear()
         database.pendingActionDao().clear()
     }
 

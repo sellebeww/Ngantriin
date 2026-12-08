@@ -114,6 +114,13 @@ fun StaffDashboardScreen(
         }
     }
 
+    LaunchedEffect(state.error) {
+        state.error?.let {
+            onMessage(it)
+            viewModel.dismissError()
+        }
+    }
+
     if (confirmSignOut) {
         ConfirmDialog(
             title = stringResource(R.string.staff_sign_out_title),
