@@ -1,8 +1,25 @@
 package org.umn.ngantriin.ui.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.umn.ngantriin.data.remote.demo.DemoSeed
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,15 +29,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -100,88 +114,120 @@ fun AuthScaffold(
     }
 }
 
-/**
- * Mode demo tidak mengautentikasi siapa pun, dan mengatakannya terus terang
- * lebih baik daripada form login yang terlihat seolah mengecek sesuatu.
- */
-@Composable
-fun DemoModeNotice(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.secondaryContainer,
-                MaterialTheme.shapes.medium
-            )
-            .padding(Spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Science,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(20.dp)
-        )
-        Column {
-            Text(
-                text = stringResource(R.string.auth_demo_mode_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                text = stringResource(R.string.auth_demo_mode_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
-}
-
-/** Akun contoh admin dan staf resto; sekali ketuk langsung masuk. */
+/** Masuk sekali ketuk per peran; daftar staf yang panjang ada di lembar terpisah. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DemoAccounts(onPick: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
-    val names = DemoSeed.RESTAURANTS.associate { it.id to it.name }
-    Column(modifier = modifier.fillMaxWidth().padding(top = Spacing.md)) {
-        Text(stringResource(R.string.auth_demo_admin_title), style = MaterialTheme.typography.titleSmall)
-        DemoSeed.ADMIN_EMAILS.forEach { email ->
-            DemoAccountRow(stringResource(R.string.auth_demo_admin_name), email, enabled, onPick)
+    var pickingStaff by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.auth_demo_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.md)
+            )
+            HorizontalDivider(Modifier.weight(1f))
         }
-        Spacer(Modifier.height(Spacing.sm))
+        DemoOption(
+            icon = Icons.Filled.Person,
+            title = stringResource(R.string.auth_demo_customer),
+            subtitle = stringResource(R.string.auth_demo_customer_hint),
+            enabled = enabled
+        ) { onPick(DEMO_CUSTOMER_EMAIL) }
+        DemoOption(
+            icon = Icons.Filled.Storefront,
+            title = stringResource(R.string.auth_demo_staff),
+            subtitle = stringResource(R.string.auth_demo_staff_hint, DemoSeed.STAFF_ACCOUNTS.size),
+            enabled = enabled
+        ) { pickingStaff = true }
+        DemoOption(
+            icon = Icons.Filled.AdminPanelSettings,
+            title = stringResource(R.string.auth_demo_admin),
+            subtitle = stringResource(R.string.auth_demo_admin_hint),
+            enabled = enabled
+        ) { onPick(DemoSeed.ADMIN_EMAILS.first()) }
         Text(
-            text = stringResource(R.string.auth_demo_staff_title, DemoSeed.STAFF_ACCOUNTS.size),
-            style = MaterialTheme.typography.titleSmall
+            text = stringResource(R.string.auth_demo_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
-        // Kotak setinggi tetap: daftar panjang di-scroll di dalamnya, bukan memanjangkan halaman.
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Spacing.sm)
-                .heightIn(max = 240.dp)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.md)
-        ) {
-            DemoSeed.STAFF_ACCOUNTS.forEach { (email, restaurantId) ->
-                DemoAccountRow(names[restaurantId].orEmpty(), email, enabled, onPick)
+    }
+
+    if (pickingStaff) {
+        val names = remember { DemoSeed.RESTAURANTS.associate { it.id to it.name } }
+        ModalBottomSheet(onDismissRequest = { pickingStaff = false }) {
+            Text(
+                text = stringResource(R.string.auth_demo_pick_restaurant),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm)
+            )
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                items(DemoSeed.STAFF_ACCOUNTS.toList(), key = { it.first }) { (email, restaurantId) ->
+                    DemoOption(Icons.Filled.Storefront, names[restaurantId].orEmpty(), email, enabled) {
+                        pickingStaff = false
+                        onPick(email)
+                    }
+                }
             }
         }
     }
 }
 
+private const val DEMO_CUSTOMER_EMAIL = "pelanggan@ngantriin.id"
+
 @Composable
-private fun DemoAccountRow(name: String, email: String, enabled: Boolean, onPick: (String) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled) { onPick(email) }
-            .padding(vertical = Spacing.sm)
+private fun DemoOption(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Text(name, style = MaterialTheme.typography.bodyMedium)
-        Text(
-            email,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.padding(Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

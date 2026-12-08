@@ -43,12 +43,6 @@ fun LoginScreen(
         subtitle = stringResource(R.string.login_subtitle),
         modifier = modifier
     ) {
-        if (viewModel.isDemoMode) {
-            DemoModeNotice()
-            DemoAccounts(onPick = viewModel::signInDemo, enabled = !state.isSubmitting)
-            Spacer(Modifier.height(Spacing.xl))
-        }
-
         NgantriinTextField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,
@@ -128,6 +122,11 @@ fun LoginScreen(
             TextButton(onClick = onNavigateToRegister) {
                 Text(stringResource(R.string.login_create_account), style = MaterialTheme.typography.labelLarge)
             }
+        }
+
+        if (viewModel.isDemoMode) {
+            Spacer(Modifier.height(Spacing.lg))
+            DemoAccounts(onPick = viewModel::signInDemo, enabled = !state.isSubmitting)
         }
     }
 }
