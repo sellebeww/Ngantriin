@@ -37,6 +37,7 @@ Di sisi restoran, staf dapat mengelola antrean melalui dashboard, memanggil pela
 - **Tunda giliran:** mundur paling banyak 3 antrean (sekali per tiket) tanpa kehilangan nomor.
 - **Check-in dengan foto:** mengonfirmasi kehadiran di restoran setelah dipanggil.
 - **Riwayat dan ulasan:** melihat riwayat antrean serta memberikan rating dan ulasan setelah kunjungan.
+- **Tetap bisa dipakai offline:** antre, check-in, batal, ulasan, dan aksi staf disimpan di HP lalu terkirim otomatis saat online ([strategi konflik](docs/ARCHITECTURE.md#conflict-and-duplicate-strategy)).
 - **Restoran favorit:** menyimpan restoran favorit agar lebih mudah ditemukan kembali.
 
 ### Staf Restoran
@@ -117,7 +118,7 @@ Jalankan perintah berikut dari direktori utama proyek:
 
 **Kebutuhan:** JDK 17+, Android SDK, serta emulator atau perangkat Android yang kompatibel.
 
-**Backend:** skema dan data awal Supabase ada di `supabase/migrations/` (0001–0024; `0022_real_restaurants.sql` mengganti restoran contoh dengan restoran nyata, `0023_trim_to_15_restaurants.sql` memangkasnya jadi 15), dengan pengujian SQL di `supabase/tests/`.
+**Backend:** skema dan data awal Supabase ada di `supabase/migrations/` (0001–0025; `0022_real_restaurants.sql` mengganti restoran contoh dengan restoran nyata, `0023_trim_to_15_restaurants.sql` memangkasnya jadi 15), dengan pengujian SQL di `supabase/tests/`.
 
 Jika konfigurasi backend belum tersedia, aplikasi dapat berjalan dalam **mode contoh** dengan data restoran dan antrean simulasi. Mode ini dapat digunakan untuk mencoba alur utama aplikasi.
 

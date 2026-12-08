@@ -1,6 +1,8 @@
 package org.umn.ngantriin
 
 import android.app.Application
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import org.umn.ngantriin.di.AppContainer
 import org.umn.ngantriin.work.SyncScheduler
 
@@ -23,5 +25,10 @@ class NgantriinApplication : Application() {
 
         // Menyusul aksi yang tertahan saat perangkat offline.
         SyncScheduler.schedulePeriodic(this)
+
+        // Selama proses hidup, kirim begitu jaringan kembali tanpa menunggu backoff WorkManager.
+        container.applicationScope.launch {
+            container.connectivityObserver.online.filter { it }.collect { container.outbox.flush() }
+        }
     }
 }

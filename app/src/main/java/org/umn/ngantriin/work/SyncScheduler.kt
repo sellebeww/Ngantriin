@@ -46,7 +46,8 @@ object SyncScheduler {
 
         WorkManager.getInstance(context).enqueueUniqueWork(
             "${Constants.WORK_SYNC_QUEUE}-now",
-            ExistingWorkPolicy.REPLACE,
+            // Bukan REPLACE: itu membatalkan worker yang sedang mengirim.
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
             request
         )
     }

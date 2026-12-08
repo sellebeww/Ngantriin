@@ -11,7 +11,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import org.umn.ngantriin.core.AppError
 import org.umn.ngantriin.core.Outcome
+import org.umn.ngantriin.data.local.prefs.UserPreferencesDataStore
+import org.umn.ngantriin.work.Outbox
+import org.umn.ngantriin.work.PendingAction
+import java.io.IOException
 import org.umn.ngantriin.core.runCatchingOutcome
 import org.umn.ngantriin.data.local.NgantriinDatabase
 import org.umn.ngantriin.data.remote.datasource.AuthRemoteDataSource
@@ -23,6 +28,8 @@ import org.umn.ngantriin.domain.repository.SessionState
 class AuthRepositoryImpl(
     private val remote: AuthRemoteDataSource,
     private val database: NgantriinDatabase,
+    private val preferences: UserPreferencesDataStore,
+    private val outbox: () -> Outbox,
     scope: CoroutineScope
 ) : AuthRepository {
 
@@ -40,10 +47,18 @@ class AuthRepositoryImpl(
                     SessionState.SignedOut
                 }
 
+                RemoteSession.Unreachable -> {
+                    val user = cachedUser.value ?: preferences.cachedProfile()
+                    cachedUser.value = user
+                    user?.let { SessionState.SignedIn(it) } ?: SessionState.SignedOut
+                }
+
                 is RemoteSession.SignedIn -> {
                     val known = cachedUser.value?.takeIf { it.id == session.userId }
                     val user = known
                         ?: runCatching { remote.fetchProfile(session.userId) }.getOrNull()
+                            ?.also { preferences.setCachedProfile(it) }
+                        ?: preferences.cachedProfile()?.takeIf { it.id == session.userId }
                         // Offline tapi sesi masih valid: masuk ke aplikasi dengan profil
                         // sementara, jangan biarkan pengguna tertahan di splash menunggu
                         // profil diambil.
@@ -70,22 +85,40 @@ class AuthRepositoryImpl(
     override fun currentUserOrNull(): User? = cachedUser.value
 
     override suspend fun signIn(email: String, password: String): Outcome<User> =
-        runCatchingOutcome { remote.signIn(email, password).also { cachedUser.value = it } }
+        runCatchingOutcome { remote.signIn(email, password).also { remember(it) } }
 
     override suspend fun signUp(name: String, email: String, password: String): Outcome<User> =
         runCatchingOutcome {
             remote.signUp(name, email, password).also { user ->
-                if (user.id.isNotBlank()) cachedUser.value = user
+                if (user.id.isNotBlank()) remember(user)
             }
         }
 
-    override suspend fun signOut(): Outcome<Unit> = runCatchingOutcome {
+    private suspend fun remember(user: User) {
+        // Sesi lama bisa hangus tanpa logout: antreannya tidak boleh terkirim atas nama akun lain.
+        val previous = preferences.cachedProfile()?.id
+        if (previous != null && previous != user.id) database.pendingActionDao().clear()
+        cachedUser.value = user
+        preferences.setCachedProfile(user)
+    }
+
+    override suspend fun signOut(): Outcome<Unit> {
+        // Logout membuang cache, jadi perubahan yang belum terkirim harus keluar dulu.
+        if (!outbox().flush()) {
+            outbox().rejected.value = AppError.UnsyncedChanges
+            return Outcome.Failure(AppError.UnsyncedChanges)
+        }
+        return clearSession()
+    }
+
+    private suspend fun clearSession(): Outcome<Unit> = runCatchingOutcome {
         // Sebisanya, dan sebelum sesi hilang: kalau tidak, HP ini terus menerima
         // push antrean akun sebelumnya. Trigger 0013 menutup kasus saat
         // panggilan ini tidak sampai.
         remote.currentUserId()?.let { id -> runCatching { remote.clearPushToken(id) } }
         remote.signOut()
         cachedUser.value = null
+        preferences.setCachedProfile(null)
         // Keluar secara eksplisit adalah satu-satunya saat yang tepat untuk membuang
         // cache: membiarkan tiket akun lain di perangkat membingungkan dan
         // sedikit membocorkan privasi.
@@ -114,15 +147,19 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun refreshProfile(): Outcome<User> = runCatchingOutcome {
+        if (!outbox().flush()) throw IOException()
         val id = remote.currentUserId() ?: error("NOT_AUTHENTICATED")
-        remote.fetchProfile(id).also { cachedUser.value = it }
+        remote.fetchProfile(id).also { remember(it) }
     }
 
-    override suspend fun updateProfile(name: String, phone: String?): Outcome<User> =
-        runCatchingOutcome {
-            val id = remote.currentUserId() ?: error("NOT_AUTHENTICATED")
-            remote.updateProfile(id, name, phone).also { cachedUser.value = it }
-        }
+    override suspend fun updateProfile(name: String, phone: String?): Outcome<User> {
+        val current = cachedUser.value ?: return Outcome.Failure(AppError.SessionExpired)
+        return outbox().write(
+            action = PendingAction.UpdateProfile(current.id, name, phone),
+            online = { remote.updateProfile(current.id, name, phone).also { remember(it) } },
+            offline = { current.copy(name = name.trim(), phone = phone?.trim()).also { remember(it) } }
+        )
+    }
 
     override suspend fun syncPushToken(token: String): Outcome<Unit> = runCatchingOutcome {
         val id = remote.currentUserId() ?: return@runCatchingOutcome

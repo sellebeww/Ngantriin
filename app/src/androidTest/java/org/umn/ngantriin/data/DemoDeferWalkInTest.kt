@@ -69,7 +69,7 @@ class DemoDeferWalkInTest {
         }
 
         auth.signIn("staff.haka@ngantriin.id", "")
-        val walkIn = queues.addWalkIn(venue, 2)
+        val walkIn = queues.addWalkIn(venue, 2, "walk-in-71")
         assertEquals(QueueStatus.CHECKED_IN, walkIn.status)
         assertTrue(walkIn.isWalkIn)
 

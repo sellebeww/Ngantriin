@@ -39,6 +39,10 @@ class SupabaseReviewRemoteDataSource(
             .decodeList<ReviewDto>()
             .map { it.toDomain() }
 
+    override suspend fun deleteReview(queueId: String) {
+        client.from("reviews").delete { filter { eq("queue_id", queueId) } }
+    }
+
     /** Column grant (0012) hanya mengizinkan rating dan review yang berubah. */
     override suspend fun updateReview(reviewId: String, rating: Int, comment: String): Review =
         client.from("reviews")

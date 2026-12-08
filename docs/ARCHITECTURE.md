@@ -84,26 +84,42 @@ The UI therefore has data on the first frame, and a failed network call is a
 non-event: nothing is deleted, the rows just get older. `ConnectivityObserver`
 drives the offline banner so staleness is visible rather than silent.
 
-### Writes that could not go out
+### Writes while offline
 
-`PendingAction` parks a write and `SyncWorker` replays it when WorkManager's
-network constraint is satisfied. Only actions that stay correct when they
-arrive late are queued:
+Every main write goes through `work/Outbox`. Online it calls the backend
+directly. Offline (or while older writes are still queued) the change is applied
+to Room, so the UI shows it at once, and the action is appended to the
+`pending_actions` table.
 
-- **Leaving a queue** — replayable. If the ticket has since been served, the
-  transition guard rejects the replay, which makes a stale retry a harmless
-  no-op rather than a wrong cancellation.
-- **Submitting a review**, **marking a notification read** — replayable, both
-  idempotent.
-- **Joining a queue** — *not* replayable. A ticket issued twenty minutes after
-  the tap is worse than no ticket, so a failed join is reported to the user
-  immediately.
+| Data | Offline create / update / delete |
+|------|----------------------------------|
+| Queue ticket | join, defer, check in (photo kept on disk), leave |
+| Staff board | call next, change status, add walk-in, list or pause the venue |
+| Review | write, edit, delete |
+| Profile, notifications | edit name, mark read |
 
-Leaving a queue offline is deliberately not applied optimistically. Showing a
-ticket as cancelled and then having it reappear would break the one promise the
-state machine makes.
+Online only: sign-in and sign-up, restaurant registration and admin review,
+because each needs a server decision on the spot.
 
----
+The queue is flushed when connectivity returns (`ConnectivityObserver` while the
+app runs, WorkManager otherwise) and before any pull from the server, so server
+rows never overwrite unsent local changes. A strip above the navigation bar
+shows *synced*, *syncing*, *pending*, *offline* or *rejected*.
+
+### Conflict and duplicate strategy
+
+- **Order is preserved (FIFO).** A network or 5xx failure stops the flush and
+  keeps everything; nothing is dropped for being offline.
+- **The server wins.** If it rejects a replayed action, the local change is
+  rolled back to the server row and the user is told why.
+- **Replays are idempotent.** A join that already produced a ticket is adopted
+  instead of repeated; leave, defer, check-in and status changes count as done
+  when the server already shows that state; one review per ticket
+  (`reviews.queue_id` is unique); walk-ins carry a `client_ref` the database
+  refuses to insert twice.
+- **No queue number is invented offline.** A ticket joined offline shows no
+  number until the server issues one, and the request expires after 30 minutes.
+- **Sign-out waits.** It is refused while changes are unsent.
 
 ## Realtime
 

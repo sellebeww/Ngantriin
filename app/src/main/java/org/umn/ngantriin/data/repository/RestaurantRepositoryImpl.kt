@@ -30,6 +30,11 @@ import org.umn.ngantriin.domain.model.RestaurantSort
 import org.umn.ngantriin.domain.repository.RestaurantRepository
 import java.time.Duration
 import java.time.Instant
+import java.io.IOException
+import org.umn.ngantriin.core.AppError
+import org.umn.ngantriin.data.local.prefs.UserPreferencesDataStore
+import org.umn.ngantriin.work.Outbox
+import org.umn.ngantriin.work.PendingAction
 
 /**
  * Cache dulu. Room yang ditampilkan UI, network hanya menulis ke Room.
@@ -38,7 +43,9 @@ import java.time.Instant
  */
 class RestaurantRepositoryImpl(
     private val remote: RestaurantRemoteDataSource,
-    private val dao: RestaurantDao
+    private val dao: RestaurantDao,
+    private val outbox: Outbox,
+    private val preferences: UserPreferencesDataStore
 ) : RestaurantRepository {
 
     private val refreshLock = Mutex()
@@ -108,8 +115,20 @@ class RestaurantRepositoryImpl(
 
     override fun observeCategories(): Flow<List<String>> = dao.observeCategories()
 
-    override suspend fun managedRestaurants(userId: String): Outcome<List<Restaurant>> =
-        runCatchingOutcome { remote.fetchManagedRestaurants(userId) }
+    override suspend fun managedRestaurants(userId: String): Outcome<List<Restaurant>> {
+        val outcome = runCatchingOutcome {
+            if (!outbox.flush()) throw IOException()
+            remote.fetchManagedRestaurants(userId).also { list ->
+                val approved = list.filter { it.isApproved }
+                dao.upsertRestaurants(approved.map { it.toEntity() })
+                preferences.setManagedRestaurantIds(userId, approved.map { it.id }.toSet())
+            }
+        }
+        if (!(outcome is Outcome.Failure && outcome.error == AppError.Network)) return outcome
+        // Offline: staf tetap bisa membuka papan antrean restorannya.
+        val cached = preferences.managedRestaurantIds(userId).mapNotNull { dao.findById(it)?.toDomain() }
+        return if (cached.isEmpty()) outcome else Outcome.Success(cached)
+    }
 
     override suspend fun registerRestaurant(
         registration: RestaurantRegistration
@@ -133,15 +152,23 @@ class RestaurantRepositoryImpl(
     override suspend fun setRestaurantActive(
         restaurantId: String,
         active: Boolean
-    ): Outcome<Restaurant> = runCatchingOutcome {
-        remote.setRestaurantActive(restaurantId, active).also {
-            dao.upsertRestaurants(listOf(it.toEntity()))
+    ): Outcome<Restaurant> = outbox.write(
+        action = PendingAction.SetRestaurantActive(restaurantId, active),
+        online = {
+            remote.setRestaurantActive(restaurantId, active).also {
+                dao.upsertRestaurants(listOf(it.toEntity()))
+            }
+        },
+        offline = {
+            val cached = dao.findById(restaurantId) ?: error("RESTAURANT_NOT_FOUND")
+            cached.copy(isActive = active).also { dao.upsertRestaurants(listOf(it)) }.toDomain()
         }
-    }
+    )
 
     // -------------------------------------------------------------------------
 
     private suspend fun refreshCatalogue() = refreshLock.withLock {
+        if (!outbox.flush()) throw IOException()
         val restaurants = remote.fetchRestaurants()
         val stats = remote.fetchAllQueueStats()
         val cachedAt = Instant.now()

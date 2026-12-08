@@ -12,18 +12,14 @@ interface PendingActionDao {
     @Insert
     suspend fun insert(action: PendingActionEntity): Long
 
-    @Query("SELECT * FROM pending_actions ORDER BY createdAt")
+    @Query("SELECT * FROM pending_actions ORDER BY id")
     suspend fun all(): List<PendingActionEntity>
 
     @Delete
     suspend fun delete(action: PendingActionEntity)
 
-    @Query("UPDATE pending_actions SET attempts = attempts + 1 WHERE id = :id")
-    suspend fun recordAttempt(id: Long)
-
-    /** Menyerah pada sebuah aksi setelah cukup banyak gagal supaya tidak berulang selamanya. */
-    @Query("DELETE FROM pending_actions WHERE attempts >= :maxAttempts")
-    suspend fun dropExhausted(maxAttempts: Int)
+    @Query("SELECT COUNT(*) FROM pending_actions")
+    fun observeCount(): kotlinx.coroutines.flow.Flow<Int>
 
     @Query("DELETE FROM pending_actions")
     suspend fun clear()

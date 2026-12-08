@@ -106,6 +106,9 @@ interface QueueDao {
         deleteStaleForRestaurant(restaurantId, entries.map { it.id })
     }
 
+    @Query("DELETE FROM queue_entries WHERE id = :queueId")
+    suspend fun deleteById(queueId: String)
+
     @Query("DELETE FROM queue_entries")
     suspend fun clear()
 }

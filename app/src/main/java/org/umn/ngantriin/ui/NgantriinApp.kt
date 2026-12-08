@@ -1,6 +1,8 @@
 package org.umn.ngantriin.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -42,6 +44,7 @@ import org.umn.ngantriin.navigation.Routes
 import org.umn.ngantriin.navigation.navigateToTab
 import org.umn.ngantriin.ui.components.RequestNotificationPermissionOnce
 import org.umn.ngantriin.ui.splash.SplashScreen
+import org.umn.ngantriin.ui.sync.SyncStatusBar
 import org.umn.ngantriin.ui.theme.NgantriinTheme
 
 /**
@@ -198,12 +201,20 @@ fun NgantriinApp(
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 bottomBar = {
-                    if (showBottomBar) {
-                        NgantriinBottomBar(
-                            currentRoute = currentRoute,
-                            hasActiveQueue = activeQueue != null,
-                            onTabSelected = { tab -> navController.navigateToTab(tab.route) }
-                        )
+                    Column {
+                        if (signedInUserId != null) {
+                            SyncStatusBar(
+                                // Tanpa bottom bar, strip ini yang menghindari navigation bar sistem.
+                                if (showBottomBar) Modifier else Modifier.navigationBarsPadding()
+                            )
+                        }
+                        if (showBottomBar) {
+                            NgantriinBottomBar(
+                                currentRoute = currentRoute,
+                                hasActiveQueue = activeQueue != null,
+                                onTabSelected = { tab -> navController.navigateToTab(tab.route) }
+                            )
+                        }
                     }
                 }
             ) { padding ->

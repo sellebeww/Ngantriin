@@ -97,14 +97,7 @@ data class NotificationEntity(
     val createdAt: Instant
 )
 
-/**
- * Aksi tulis yang tidak sampai ke backend disimpan di sini dan
- * diputar ulang oleh [org.umn.ngantriin.work.SyncWorker] saat koneksi kembali.
- *
- * Antre sengaja *tidak* bisa diputar ulang: tiket yang terbit sepuluh menit
- * terlambat lebih buruk daripada tidak ada tiket. Lihat
- * [org.umn.ngantriin.work.PendingAction] untuk aksi apa saja yang diantrekan dan alasannya.
- */
+/** Satu penulisan yang menunggu dikirim, lihat [org.umn.ngantriin.work.Outbox]. */
 @Entity(tableName = "pending_actions")
 data class PendingActionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

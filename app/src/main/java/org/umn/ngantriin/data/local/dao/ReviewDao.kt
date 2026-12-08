@@ -24,6 +24,16 @@ interface ReviewDao {
     @Query("SELECT * FROM reviews WHERE queueId = :queueId LIMIT 1")
     fun observeByQueue(queueId: String): Flow<ReviewEntity?>
 
+    @Query("DELETE FROM reviews WHERE queueId = :queueId")
+    suspend fun deleteByQueue(queueId: String)
+
+    /** queueId unik, jadi baris sementara harus dibuang dulu sebelum baris server masuk. */
+    @androidx.room.Transaction
+    suspend fun replace(review: ReviewEntity) {
+        deleteByQueue(review.queueId)
+        upsert(review)
+    }
+
     @Query("DELETE FROM reviews")
     suspend fun clear()
 }

@@ -55,12 +55,13 @@ class SupabaseQueueRemoteDataSource(
         parameters = buildJsonObject { put("p_queue_id", queueId) }
     ).decodeAs<QueueDto>().toDomain()
 
-    override suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry =
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int, clientRef: String): QueueEntry =
         client.postgrest.rpc(
             function = "staff_add_walk_in",
             parameters = buildJsonObject {
                 put("p_restaurant_id", restaurantId)
                 put("p_party_size", partySize)
+                put("p_client_ref", clientRef)
             }
         ).decodeAs<QueueDto>().toDomain()
 

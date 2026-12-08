@@ -352,7 +352,11 @@ class DemoBackend(
     }
 
     /** Mencerminkan `staff_add_walk_in`. */
-    suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry = mutate(restaurantId, "") {
+    suspend fun addWalkIn(
+        restaurantId: String,
+        partySize: Int,
+        clientRef: String = UUID.randomUUID().toString()
+    ): QueueEntry = mutate(restaurantId, "") {
         val restaurant = restaurants[restaurantId] ?: error("RESTAURANT_NOT_FOUND")
         if (partySize !in 1..20) error("INVALID_PARTY_SIZE")
         if (!restaurant.isActive) error("RESTAURANT_CLOSED")
@@ -360,7 +364,7 @@ class DemoBackend(
         lastIssuedSequence[restaurantId] = sequence
         val now = Instant.now()
         QueueEntry(
-            id = UUID.randomUUID().toString(),
+            id = clientRef,
             restaurantId = restaurantId,
             userId = "",
             queueNumber = "${restaurant.queuePrefix}-${sequence.toString().padStart(3, '0')}",
@@ -685,11 +689,22 @@ class DemoBackend(
         return updated
     }
 
+    suspend fun deleteReview(queueId: String) {
+        ensureReady()
+        val existing = reviews.values.firstOrNull { it.queueId == queueId } ?: return
+        mutex.withLock {
+            reviews.remove(existing.id)
+            recomputeRating(existing.restaurantId)
+            database.reviewDao().deleteByQueue(queueId)
+        }
+        emitChange(existing.restaurantId, setOf(existing.userId))
+    }
+
     private suspend fun recomputeRating(restaurantId: String) {
         val venue = restaurants.getValue(restaurantId)
         val venueReviews = reviews.values.filter { it.restaurantId == restaurantId }
         restaurants[restaurantId] = venue.copy(
-            rating = venueReviews.map { it.rating }.average(),
+            rating = if (venueReviews.isEmpty()) 0.0 else venueReviews.map { it.rating }.average(),
             ratingCount = venueReviews.size
         )
         database.restaurantDao().upsertRestaurants(listOf(restaurants.getValue(restaurantId).toEntity()))

@@ -47,8 +47,9 @@ import org.umn.ngantriin.location.LocationTracker
 import org.umn.ngantriin.notification.NotificationHelper
 import org.umn.ngantriin.notification.PushTokenSync
 import org.umn.ngantriin.notification.QueueNotificationScheduler
-import org.umn.ngantriin.work.OfflineWriteQueue
-import org.umn.ngantriin.work.PendingActionQueue
+import org.umn.ngantriin.work.Outbox
+import org.umn.ngantriin.work.SyncReplayer
+import org.umn.ngantriin.work.SyncScheduler
 
 /**
  * Dependency injection manual.
@@ -130,22 +131,27 @@ class AppContainer(private val context: Context) {
 
     // --- Offline write queue -------------------------------------------------
 
-    val pendingActionQueue: PendingActionQueue by lazy {
-        PendingActionQueue(database.pendingActionDao())
+    private val syncReplayer: SyncReplayer by lazy {
+        SyncReplayer(queueRemote, restaurantRemote, reviewRemote, notificationRemote, authRemote, database)
     }
 
-    private val offlineWriteQueue: OfflineWriteQueue by lazy {
-        OfflineWriteQueue(context, pendingActionQueue)
+    val outbox: Outbox by lazy {
+        Outbox(
+            dao = database.pendingActionDao(),
+            replay = syncReplayer::replay,
+            discard = syncReplayer::discard,
+            schedule = { SyncScheduler.syncNow(context) }
+        )
     }
 
     // --- Repositories --------------------------------------------------------
 
     val authRepository: AuthRepository by lazy {
-        AuthRepositoryImpl(authRemote, database, applicationScope)
+        AuthRepositoryImpl(authRemote, database, preferences, { outbox }, applicationScope)
     }
 
     val restaurantRepository: RestaurantRepository by lazy {
-        RestaurantRepositoryImpl(restaurantRemote, database.restaurantDao())
+        RestaurantRepositoryImpl(restaurantRemote, database.restaurantDao(), outbox, preferences)
     }
 
     val queueRepository: QueueRepository by lazy {
@@ -154,7 +160,9 @@ class AppContainer(private val context: Context) {
             restaurantRemote = restaurantRemote,
             queueDao = database.queueDao(),
             restaurantDao = database.restaurantDao(),
-            offlineWriteQueue = offlineWriteQueue
+            outbox = outbox,
+            photoDir = File(context.filesDir, "outbox"),
+            currentUserId = { authRepository.currentUserOrNull()?.id }
         )
     }
 
@@ -163,15 +171,15 @@ class AppContainer(private val context: Context) {
     val reviewRepository: ReviewRepository by lazy {
         ReviewRepositoryImpl(
             remote = reviewRemote,
-            auth = authRemote,
             reviewDao = database.reviewDao(),
             queueDao = database.queueDao(),
-            offlineWriteQueue = offlineWriteQueue
+            outbox = outbox,
+            currentUserId = { authRepository.currentUserOrNull()?.id }
         )
     }
 
     val notificationRepository: NotificationRepository by lazy {
-        NotificationRepositoryImpl(notificationRemote, database.notificationDao())
+        NotificationRepositoryImpl(notificationRemote, database.notificationDao(), outbox)
     }
 
     // --- Services ------------------------------------------------------------

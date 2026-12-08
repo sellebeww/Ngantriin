@@ -94,7 +94,14 @@ sealed class AppError(
     /** Ulasan hanya boleh untuk tiket yang sudah selesai. */
     data object ReviewNotAllowed : AppError(R.string.error_review_not_allowed)
 
-    data object OfflineActionQueued : AppError(R.string.error_offline_action_queued)
+    /** Tiket dibuat offline dan belum punya nomor dari server. */
+    data object WaitingForNumber : AppError(R.string.error_waiting_for_number)
+
+    /** Permintaan antre terlalu lama tertahan offline. */
+    data object JoinExpired : AppError(R.string.error_join_expired)
+
+    /** Logout sekarang akan membuang perubahan yang belum terkirim. */
+    data object UnsyncedChanges : AppError(R.string.error_unsynced_changes)
 
     data class Unknown(val detail: String) : AppError(R.string.error_unknown)
 }

@@ -33,6 +33,8 @@ sealed interface RemoteSession {
     /** Memulihkan sesi yang tersimpan, jangan arahkan ke layar mana pun dulu. */
     data object Initializing : RemoteSession
     data object SignedOut : RemoteSession
+    /** Sesi tersimpan ada tapi tidak bisa diperbarui sekarang (offline). */
+    data object Unreachable : RemoteSession
     data class SignedIn(val userId: String) : RemoteSession
 }
 
@@ -106,7 +108,7 @@ interface QueueRemoteDataSource {
     suspend fun joinQueue(restaurantId: String, partySize: Int, note: String?): QueueEntry
     suspend fun leaveQueue(queueId: String): QueueEntry
     suspend fun deferQueue(queueId: String): QueueEntry
-    suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry
+    suspend fun addWalkIn(restaurantId: String, partySize: Int, clientRef: String): QueueEntry
 
     /**
      * Mengunggah foto check-in sekaligus memanggil `check_in_queue`.
@@ -159,6 +161,9 @@ interface ReviewRemoteDataSource {
 
     /** Semua ulasan yang ditulis pelanggan ini, supaya riwayat tahu mana yang sudah diulas. */
     suspend fun fetchUserReviews(userId: String): List<Review>
+
+    /** Menghapus ulasan milik sendiri untuk satu kunjungan. Aman dipanggil berulang. */
+    suspend fun deleteReview(queueId: String)
 
     /** Hanya rating dan teks yang bisa diubah, kunjungannya tetap. */
     suspend fun updateReview(reviewId: String, rating: Int, comment: String): Review

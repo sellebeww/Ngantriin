@@ -22,6 +22,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,6 +35,8 @@ import org.umn.ngantriin.R
 import org.umn.ngantriin.core.AppError
 import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.ui.components.BottomAnchoredColumn
+import org.umn.ngantriin.ui.components.ConfirmDialog
+import org.umn.ngantriin.ui.components.DangerTextButton
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.PrimaryButton
 import org.umn.ngantriin.ui.components.RatingInput
@@ -57,6 +62,21 @@ fun ReviewScreen(
         )
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.review_delete),
+            message = stringResource(R.string.review_delete_message),
+            confirmLabel = stringResource(R.string.review_delete),
+            destructive = true,
+            onConfirm = {
+                confirmDelete = false
+                viewModel.delete()
+            },
+            onDismiss = { confirmDelete = false }
+        )
+    }
 
     LaunchedEffect(state.submitted) {
         if (state.submitted) onSubmitted()
@@ -186,6 +206,13 @@ fun ReviewScreen(
                     enabled = state.canSubmit,
                     loading = state.isSubmitting
                 )
+                if (state.alreadyReviewed) {
+                    DangerTextButton(
+                        text = stringResource(R.string.review_delete),
+                        onClick = { confirmDelete = true },
+                        enabled = !state.isSubmitting && !state.submitted
+                    )
+                }
                 Spacer(Modifier.height(Spacing.xxl))
             }
         }

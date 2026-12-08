@@ -21,40 +21,7 @@ class SyncWorker(
         val container = (applicationContext as? NgantriinApplication)?.container
             ?: return Result.success()
 
-        var networkFailure = false
-
-        container.pendingActionQueue.drain { action ->
-            val outcome = when (action) {
-                is PendingAction.LeaveQueue ->
-                    container.queueRepository.leaveQueue(action.queueId)
-
-                is PendingAction.SubmitReview -> container.reviewRepository.submitReview(
-                    queueId = action.queueId,
-                    restaurantId = action.restaurantId,
-                    rating = action.rating,
-                    comment = action.comment
-                )
-
-                is PendingAction.MarkNotificationRead ->
-                    container.notificationRepository.markRead(action.notificationId)
-            }
-
-            when (outcome) {
-                is Outcome.Success<*> -> true
-                is Outcome.Failure -> {
-                    // Masih offline: simpan aksinya dan ulangi seluruh proses.
-                    // Selain itu adalah keputusan yang sudah dibuat server, jadi
-                    // mengulangnya tidak mengubah jawabannya.
-                    if (outcome.error is AppError.Network) {
-                        networkFailure = true
-                        false
-                    } else {
-                        Log.i(TAG, "Dropping unreplayable action: ${outcome.error}")
-                        true
-                    }
-                }
-            }
-        }
+        var networkFailure = !container.outbox.flush()
 
         val refresh = container.restaurantRepository.refreshRestaurants()
         if (refresh is Outcome.Failure && refresh.error is AppError.Network) networkFailure = true

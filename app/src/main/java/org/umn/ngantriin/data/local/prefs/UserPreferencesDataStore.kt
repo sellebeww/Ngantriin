@@ -12,6 +12,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import org.umn.ngantriin.domain.model.User
+import org.umn.ngantriin.domain.model.UserRole
 import kotlinx.coroutines.flow.map
 import org.umn.ngantriin.domain.model.GeoPoint
 import org.umn.ngantriin.domain.repository.UserPreferencesRepository
@@ -32,6 +35,12 @@ class UserPreferencesDataStore(context: Context) : UserPreferencesRepository {
 
         val favoriteRestaurants = stringSetPreferencesKey("favorite_restaurants")
         val staffApplicantEmail = stringPreferencesKey("staff_applicant_email")
+
+        val cachedId = stringPreferencesKey("cached_user_id")
+        val cachedName = stringPreferencesKey("cached_user_name")
+        val cachedEmail = stringPreferencesKey("cached_user_email")
+        val cachedPhone = stringPreferencesKey("cached_user_phone")
+        val cachedRole = stringPreferencesKey("cached_user_role")
 
         // Sesi mode demo, lihat DemoAuthRemoteDataSource.
         val demoUserId = stringPreferencesKey("demo_user_id")
@@ -102,6 +111,44 @@ class UserPreferencesDataStore(context: Context) : UserPreferencesRepository {
             if (email == null) it.remove(Keys.staffApplicantEmail)
             else it[Keys.staffApplicantEmail] = email.trim().lowercase()
         }
+    }
+
+    // --- Cache untuk mulai offline ------------------------------------------
+
+    /** Profil terakhir: tanpa ini restart offline menjadikan staf pelanggan. */
+    suspend fun cachedProfile(): User? {
+        val p = preferences.first()
+        val id = p[Keys.cachedId] ?: return null
+        return User(
+            id = id,
+            name = p[Keys.cachedName].orEmpty(),
+            email = p[Keys.cachedEmail].orEmpty(),
+            phone = p[Keys.cachedPhone],
+            role = UserRole.entries.firstOrNull { it.name == p[Keys.cachedRole] } ?: UserRole.CUSTOMER
+        )
+    }
+
+    suspend fun setCachedProfile(user: User?) {
+        store.edit {
+            if (user == null) {
+                listOf(Keys.cachedId, Keys.cachedName, Keys.cachedEmail, Keys.cachedPhone, Keys.cachedRole)
+                    .forEach { key -> it.remove(key) }
+            } else {
+                it[Keys.cachedId] = user.id
+                it[Keys.cachedName] = user.name
+                it[Keys.cachedEmail] = user.email
+                val phone = user.phone
+                if (phone == null) it.remove(Keys.cachedPhone) else it[Keys.cachedPhone] = phone
+                it[Keys.cachedRole] = user.role.name
+            }
+        }
+    }
+
+    suspend fun managedRestaurantIds(userId: String): Set<String> =
+        preferences.first()[stringSetPreferencesKey("managed_$userId")].orEmpty()
+
+    suspend fun setManagedRestaurantIds(userId: String, ids: Set<String>) {
+        store.edit { it[stringSetPreferencesKey("managed_$userId")] = ids }
     }
 
     // --- Sesi demo ----------------------------------------------------------

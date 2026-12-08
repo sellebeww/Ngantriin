@@ -443,7 +443,6 @@
     <string name="error_photo_required">Please take a photo to check in.</string>
     <string name="error_not_staff">You don\'t manage this restaurant.</string>
     <string name="error_review_not_allowed">You can only review a queue you\'ve completed.</string>
-    <string name="error_offline_action_queued">You\'re offline. We\'ll finish this as soon as you\'re back online.</string>
     <string name="error_unknown">Something unexpected happened. Please try again.</string>
 
     <!-- Deskripsi konten -->
@@ -714,4 +713,23 @@
     <string name="staff_summary_no_show">No-show</string>
     <string name="staff_summary_peak">Busiest hour: %1$02d:00 to %2$02d:00</string>
     <string name="rating_new">New</string>
+    <string name="error_waiting_for_number">This ticket has no number yet. It will arrive once you\'re back online.</string>
+    <string name="error_join_expired">Your queue request waited too long offline and was cancelled. Please join again.</string>
+    <string name="error_unsynced_changes">Some changes aren\'t synced yet. Connect to the internet before signing out.</string>
+    <string name="sync_synced">All changes synced</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="sync_offline">Offline. Showing saved data.</string>
+    <string name="sync_rejected">Not synced: %1$s (tap to dismiss)</string>
+    <string name="confirm_pending_title">Queue request saved</string>
+    <string name="guidance_pending">No number yet. We\'ll request it automatically when you\'re back online (within 30 minutes).</string>
+    <string name="review_delete">Delete review</string>
+    <string name="review_delete_message">Your rating and comment for this visit will be removed.</string>
+    <plurals name="sync_pending">
+        <item quantity="one">%d change waiting to sync</item>
+        <item quantity="other">%d changes waiting to sync</item>
+    </plurals>
+    <plurals name="sync_offline_pending">
+        <item quantity="one">Offline. %d change will sync later</item>
+        <item quantity="other">Offline. %d changes will sync later</item>
+    </plurals>
 </resources>

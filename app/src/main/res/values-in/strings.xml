@@ -429,7 +429,6 @@
     <string name="error_photo_required">Silakan ambil foto untuk check-in.</string>
     <string name="error_not_staff">Kamu tidak mengelola restoran ini.</string>
     <string name="error_review_not_allowed">Kamu hanya bisa menilai antrean yang sudah selesai.</string>
-    <string name="error_offline_action_queued">Kamu sedang offline. Kami akan selesaikan begitu kamu online lagi.</string>
     <string name="error_unknown">Terjadi kesalahan tak terduga. Silakan coba lagi.</string>
 
     <!-- Deskripsi konten -->
@@ -697,4 +696,21 @@
     <string name="staff_summary_no_show">Tidak datang</string>
     <string name="staff_summary_peak">Jam ramai: %1$02d.00 sampai %2$02d.00</string>
     <string name="rating_new">Baru</string>
+    <string name="error_waiting_for_number">Tiket ini belum punya nomor. Nomornya datang setelah kamu online lagi.</string>
+    <string name="error_join_expired">Permintaan antre terlalu lama offline dan dibatalkan. Silakan antre lagi.</string>
+    <string name="error_unsynced_changes">Ada perubahan yang belum terkirim. Sambungkan internet sebelum keluar.</string>
+    <string name="sync_synced">Semua perubahan tersinkron</string>
+    <string name="sync_syncing">Menyinkronkan…</string>
+    <string name="sync_offline">Offline. Menampilkan data tersimpan.</string>
+    <string name="sync_rejected">Gagal disinkronkan: %1$s (ketuk untuk menutup)</string>
+    <string name="confirm_pending_title">Permintaan antre disimpan</string>
+    <string name="guidance_pending">Belum ada nomor. Kami memintanya otomatis begitu kamu online (maksimal 30 menit).</string>
+    <string name="review_delete">Hapus ulasan</string>
+    <string name="review_delete_message">Rating dan komentar untuk kunjungan ini akan dihapus.</string>
+    <plurals name="sync_pending">
+        <item quantity="other">%d perubahan menunggu sinkron</item>
+    </plurals>
+    <plurals name="sync_offline_pending">
+        <item quantity="other">Offline. %d perubahan dikirim nanti</item>
+    </plurals>
 </resources>

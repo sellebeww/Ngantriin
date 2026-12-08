@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -32,8 +33,13 @@ import org.umn.ngantriin.domain.model.QueueStats
 import org.umn.ngantriin.domain.model.QueueStatus
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.repository.QueueRepository
-import org.umn.ngantriin.work.OfflineWriteQueue
+import org.umn.ngantriin.core.Constants
+import org.umn.ngantriin.work.Outbox
 import org.umn.ngantriin.work.PendingAction
+import org.umn.ngantriin.work.SyncReplayer
+import java.io.File
+import java.time.Instant
+import java.util.UUID
 
 /**
  * Room jadi sumber tampilan dan Supabase Realtime yang menjaganya tetap
@@ -46,7 +52,9 @@ class QueueRepositoryImpl(
     private val restaurantRemote: RestaurantRemoteDataSource,
     private val queueDao: QueueDao,
     private val restaurantDao: RestaurantDao,
-    private val offlineWriteQueue: OfflineWriteQueue
+    private val outbox: Outbox,
+    private val photoDir: File,
+    private val currentUserId: () -> String?
 ) : QueueRepository {
 
     /**
@@ -156,37 +164,75 @@ class QueueRepositoryImpl(
     }
 
     override suspend fun getQueue(queueId: String): Outcome<QueueEntry> = runCatchingOutcome {
-        remote.fetchQueue(queueId).also { queueDao.upsert(it.toEntity()) }
+        // Offline (atau tiket yang belum terkirim): pakai yang ada di Room.
+        outbox.flush()
+        try {
+            remote.fetchQueue(queueId).also { queueDao.upsert(it.toEntity()) }
+        } catch (failure: Exception) {
+            queueDao.findById(queueId)?.toDomain() ?: throw failure
+        }
     }
 
     override suspend fun joinQueue(
         restaurantId: String,
         partySize: Int,
         note: String?
-    ): Outcome<QueueEntry> = runCatchingOutcome {
-        // Nomornya datang dari backend, tidak ada yang dibuat di sini.
-        val entry = remote.joinQueue(restaurantId, partySize, note)
-        queueDao.upsert(entry.toEntity())
-        syncPosition(entry.id)
-        syncRestaurant(restaurantId)
-        entry
+    ): Outcome<QueueEntry> {
+        val localId = SyncReplayer.localId(UUID.randomUUID().toString())
+        return outbox.write(
+            action = PendingAction.JoinQueue(localId, restaurantId, partySize, note),
+            online = {
+                // Nomornya datang dari backend, tidak ada yang dibuat di sini.
+                val entry = remote.joinQueue(restaurantId, partySize, note)
+                queueDao.upsert(entry.toEntity())
+                syncPosition(entry.id)
+                syncRestaurant(restaurantId)
+                entry
+            },
+            offline = {
+                val userId = currentUserId() ?: error("NOT_AUTHENTICATED")
+                if (queueDao.observeActive(userId).first() != null) error("ALREADY_IN_QUEUE")
+                val restaurant = restaurantDao.findById(restaurantId)?.toDomain()
+                    ?: error("RESTAURANT_NOT_FOUND")
+                if (!restaurant.isAcceptingQueue()) error("RESTAURANT_CLOSED")
+                placeholder(localId, restaurantId, userId, partySize, QueueStatus.WAITING, note)
+            }
+        )
     }
 
-    override suspend fun deferQueue(queueId: String): Outcome<QueueEntry> = runCatchingOutcome {
-        val entry = remote.deferQueue(queueId)
-        queueDao.upsert(entry.toEntity())
-        syncPosition(entry.id)
-        syncRestaurant(entry.restaurantId)
-        entry
+    override suspend fun deferQueue(queueId: String): Outcome<QueueEntry> {
+        if (isLocal(queueId)) return Outcome.Failure(AppError.WaitingForNumber)
+        return outbox.write(
+            action = PendingAction.DeferQueue(queueId),
+            online = {
+                val entry = remote.deferQueue(queueId)
+                queueDao.upsert(entry.toEntity())
+                syncPosition(entry.id)
+                syncRestaurant(entry.restaurantId)
+                entry
+            },
+            offline = { editCached(queueId) { it.copy(deferredAt = Instant.now()) } }
+        )
     }
 
-    override suspend fun addWalkIn(restaurantId: String, partySize: Int): Outcome<QueueEntry> =
-        runCatchingOutcome {
-            val entry = remote.addWalkIn(restaurantId, partySize)
-            queueDao.upsert(entry.toEntity())
-            syncRestaurantQueue(restaurantId)
-            entry
-        }
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int): Outcome<QueueEntry> {
+        val ref = UUID.randomUUID().toString()
+        return outbox.write(
+            action = PendingAction.AddWalkIn(ref, restaurantId, partySize),
+            online = {
+                val entry = remote.addWalkIn(restaurantId, partySize, ref)
+                queueDao.upsert(entry.toEntity())
+                syncRestaurantQueue(restaurantId)
+                entry
+            },
+            offline = {
+                if (partySize !in 1..Constants.MAX_PARTY_SIZE) error("INVALID_PARTY_SIZE")
+                placeholder(
+                    SyncReplayer.localId(ref), restaurantId, "", partySize, QueueStatus.CHECKED_IN, null
+                )
+            }
+        )
+    }
 
     override fun observeTicketsSince(restaurantId: String, since: java.time.Instant): Flow<List<QueueEntry>> =
         queueDao.observeSince(restaurantId, since)
@@ -197,54 +243,94 @@ class QueueRepositoryImpl(
 
     override suspend fun leaveQueue(queueId: String): Outcome<QueueEntry> {
         leftByCustomer += queueId
-        val outcome = runCatchingOutcome {
-            val entry = remote.leaveQueue(queueId)
-            queueDao.upsert(entry.toEntity())
-            positions.update { it - queueId }
-            syncRestaurant(entry.restaurantId)
-            entry
-        }
-
-        // Offline: tahan dulu, jangan batalkan secara lokal. Menampilkan tiket
-        // sebagai batal lalu muncul lagi melanggar satu janji state machine:
-        // CANCELLED itu final.
-        if (outcome is Outcome.Failure && outcome.error is AppError.Network) {
-            offlineWriteQueue.park(PendingAction.LeaveQueue(queueId))
-            return Outcome.Failure(AppError.OfflineActionQueued)
-        }
-        return outcome
+        if (isLocal(queueId)) return cancelLocal(queueId)
+        return outbox.write(
+            action = PendingAction.LeaveQueue(queueId),
+            online = {
+                val entry = remote.leaveQueue(queueId)
+                queueDao.upsert(entry.toEntity())
+                positions.update { it - queueId }
+                syncRestaurant(entry.restaurantId)
+                entry
+            },
+            offline = {
+                editCached(queueId) { it.copy(status = QueueStatus.CANCELLED, cancelledAt = Instant.now()) }
+            }
+        )
     }
 
     override suspend fun checkIn(
         queueId: String,
         restaurantId: String,
         photo: ByteArray
-    ): Outcome<QueueEntry> = runCatchingOutcome {
-        val entry = remote.checkIn(queueId, restaurantId, photo)
-        queueDao.upsert(entry.toEntity())
-        syncRestaurant(entry.restaurantId)
-        entry
+    ): Outcome<QueueEntry> {
+        if (isLocal(queueId)) return Outcome.Failure(AppError.WaitingForNumber)
+        val file = File(photoDir, "$queueId.jpg")
+        return outbox.write(
+            action = PendingAction.CheckIn(queueId, restaurantId, file.absolutePath),
+            online = {
+                val entry = remote.checkIn(queueId, restaurantId, photo)
+                queueDao.upsert(entry.toEntity())
+                syncRestaurant(entry.restaurantId)
+                entry
+            },
+            offline = {
+                photoDir.mkdirs()
+                file.writeBytes(photo)
+                editCached(queueId) { it.copy(status = QueueStatus.CHECKED_IN, checkedInAt = Instant.now()) }
+            }
+        )
     }
 
     override suspend fun resolveCheckInPhotoUrl(photoUrl: String): Outcome<String> =
         runCatchingOutcome { remote.resolveCheckInPhotoUrl(photoUrl) }
 
-    override suspend fun callNext(restaurantId: String): Outcome<QueueEntry> =
-        runCatchingOutcome {
-            val entry = remote.callNext(restaurantId)
-            queueDao.upsert(entry.toEntity())
-            syncRestaurantQueue(restaurantId)
-            entry
+    override suspend fun callNext(restaurantId: String): Outcome<QueueEntry> {
+        if (outbox.flush()) {
+            val outcome = runCatchingOutcome {
+                val entry = remote.callNext(restaurantId)
+                queueDao.upsert(entry.toEntity())
+                syncRestaurantQueue(restaurantId)
+                entry
+            }
+            if (!(outcome is Outcome.Failure && outcome.error == AppError.Network)) return outcome
         }
+        // Offline: pilih tiketnya dari cache, lalu antrekan perpindahan untuk
+        // tiket itu secara spesifik supaya pengulangan tidak memanggil orang lain.
+        val next = QueueMath.nextToCall(
+            queueDao.findAllForRestaurant(restaurantId).map { it.toDomain() }.filter { !it.isPendingSync }
+        ) ?: return Outcome.Failure(AppError.QueueEmpty)
+        val target = if (next.status == QueueStatus.CHECKED_IN) QueueStatus.TABLE_READY else QueueStatus.CALLED
+        return updateStatus(next.id, target)
+    }
 
-    override suspend fun updateStatus(
-        queueId: String,
-        status: QueueStatus
-    ): Outcome<QueueEntry> = runCatchingOutcome {
-        val entry = remote.updateStatus(queueId, status)
-        queueDao.upsert(entry.toEntity())
-        syncRestaurantQueue(entry.restaurantId)
-        entry
+    override suspend fun updateStatus(queueId: String, status: QueueStatus): Outcome<QueueEntry> {
+        if (isLocal(queueId)) {
+            return if (status == QueueStatus.CANCELLED) cancelLocal(queueId)
+            else Outcome.Failure(AppError.WaitingForNumber)
+        }
+        return outbox.write(
+            action = PendingAction.UpdateStatus(queueId, status.wireValue),
+            online = {
+                val entry = remote.updateStatus(queueId, status)
+                queueDao.upsert(entry.toEntity())
+                syncRestaurantQueue(entry.restaurantId)
+                entry
+            },
+            offline = {
+                editCached(queueId) {
+                    if (!it.status.canTransitionTo(status)) error("ILLEGAL_TRANSITION")
+                    val now = Instant.now()
+                    it.copy(
+                        status = status,
+                        calledAt = if (status == QueueStatus.CALLED) now else it.calledAt,
+                        tableReadyAt = if (status == QueueStatus.TABLE_READY) now else it.tableReadyAt,
+                        completedAt = if (status == QueueStatus.COMPLETED) now else it.completedAt,
+                        cancelledAt = if (status == QueueStatus.CANCELLED) now else it.cancelledAt
+                    )
+                }
+            }
+        )
     }
 
     override suspend fun expireOverdue(restaurantId: String): Outcome<Unit> = runCatchingOutcome {
@@ -315,7 +401,47 @@ class QueueRepositoryImpl(
         return fromCounters.coerceIn(0, stats.waitingCount.coerceAtLeast(0))
     }
 
+    private fun isLocal(queueId: String) = queueId.startsWith(QueueEntry.LOCAL_PREFIX)
+
+    private suspend fun editCached(queueId: String, change: (QueueEntry) -> QueueEntry): QueueEntry {
+        val current = queueDao.findById(queueId)?.toDomain() ?: error("QUEUE_NOT_FOUND")
+        return change(current).also { queueDao.upsert(it.toEntity()) }
+    }
+
+    /** Tiket yang belum pernah sampai ke server cukup dihapus dari antrean kirim. */
+    private suspend fun cancelLocal(queueId: String): Outcome<QueueEntry> = runCatchingOutcome {
+        val entry = queueDao.findById(queueId)?.toDomain() ?: error("QUEUE_NOT_FOUND")
+        outbox.cancel {
+            (it is PendingAction.JoinQueue && it.localId == queueId) ||
+                (it is PendingAction.AddWalkIn && SyncReplayer.localId(it.clientRef) == queueId)
+        }
+        queueDao.deleteById(queueId)
+        entry.copy(status = QueueStatus.CANCELLED, cancelledAt = Instant.now())
+    }
+
+    private suspend fun placeholder(
+        id: String,
+        restaurantId: String,
+        userId: String,
+        partySize: Int,
+        status: QueueStatus,
+        note: String?
+    ): QueueEntry = QueueEntry(
+        id = id,
+        restaurantId = restaurantId,
+        userId = userId,
+        queueNumber = QueueEntry.PENDING_NUMBER,
+        // Paling belakang sampai server memberi urutan aslinya.
+        ticketSequence = Int.MAX_VALUE,
+        partySize = partySize,
+        status = status,
+        note = note,
+        joinedAt = Instant.now()
+    ).also { queueDao.upsert(it.toEntity()) }
+
     private suspend fun syncUserQueues(userId: String) {
+        // Kirim dulu yang antre, supaya data server tidak menimpa perubahan lokal.
+        if (!outbox.flush()) return
         runCatching {
             val history = remote.fetchHistory(userId)
             if (history.isNotEmpty()) queueDao.upsert(history.map { it.toEntity() })
@@ -327,6 +453,7 @@ class QueueRepositoryImpl(
     }
 
     private suspend fun syncRestaurantQueue(restaurantId: String) {
+        if (!outbox.flush()) return
         runCatching {
             val entries = remote.fetchRestaurantQueue(restaurantId)
             queueDao.replaceRestaurantQueue(restaurantId, entries.map { it.toEntity() })

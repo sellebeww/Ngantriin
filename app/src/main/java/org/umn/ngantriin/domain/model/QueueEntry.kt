@@ -29,11 +29,14 @@ data class QueueEntry(
     /** Terisi kalau pelanggan sudah memakai satu kali tunda giliran. */
     val deferredAt: Instant? = null
 ) {
+    /** Dibuat offline: belum punya nomor dari server. */
+    val isPendingSync: Boolean get() = id.startsWith(LOCAL_PREFIX)
+
     /** Dicatat staf di pintu, tanpa akun. */
     val isWalkIn: Boolean get() = userId.isEmpty()
 
     val canDefer: Boolean
-        get() = deferredAt == null && (status == QueueStatus.WAITING || status == QueueStatus.ALMOST_THERE)
+        get() = !isPendingSync && deferredAt == null && (status == QueueStatus.WAITING || status == QueueStatus.ALMOST_THERE)
 
     val isActive: Boolean get() = status.isActive
 
@@ -75,6 +78,11 @@ data class QueueEntry(
             val end = calledAt ?: finishedAt ?: return null
             return Duration.between(joinedAt, end).toMinutes().toInt().coerceAtLeast(0)
         }
+
+    companion object {
+        const val LOCAL_PREFIX = "local-"
+        const val PENDING_NUMBER = "…"
+    }
 }
 
 /**
@@ -106,7 +114,7 @@ data class ActiveQueue(
      * setelah dipanggil selama masih dalam jendela.
      */
     val canCheckIn: Boolean
-        get() = entry.status.allowsCheckIn && !entry.isCheckInOverdue()
+        get() = !entry.isPendingSync && entry.status.allowsCheckIn && !entry.isCheckInOverdue()
 
     /** Sekarang giliran tiket ini dan waktunya berjalan. */
     val isCheckInCountdown: Boolean get() = entry.status == QueueStatus.CALLED

@@ -275,9 +275,9 @@ class DemoQueueRemoteDataSource(
     override suspend fun deferQueue(queueId: String): QueueEntry =
         backend.deferQueue(requireUser(), queueId)
 
-    override suspend fun addWalkIn(restaurantId: String, partySize: Int): QueueEntry {
+    override suspend fun addWalkIn(restaurantId: String, partySize: Int, clientRef: String): QueueEntry {
         requireStaff(restaurantId)
-        return backend.addWalkIn(restaurantId, partySize)
+        return backend.addWalkIn(restaurantId, partySize, clientRef)
     }
 
     // Mode demo tidak punya Storage asli, jadi byte foto dibuang di sini.
@@ -352,6 +352,8 @@ class DemoReviewRemoteDataSource(
 
     override suspend fun fetchUserReviews(userId: String): List<Review> =
         backend.reviewsByUser(userId)
+
+    override suspend fun deleteReview(queueId: String) = backend.deleteReview(queueId)
 
     override suspend fun updateReview(reviewId: String, rating: Int, comment: String): Review =
         backend.updateReview(reviewId, rating, comment)

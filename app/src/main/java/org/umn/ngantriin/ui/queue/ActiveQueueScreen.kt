@@ -242,7 +242,7 @@ private fun ActiveQueueContent(
                 )
             }
 
-            QueueStatus.WAITING, QueueStatus.ALMOST_THERE -> {
+            QueueStatus.WAITING, QueueStatus.ALMOST_THERE -> if (!queue.entry.isPendingSync) {
                 // Sudah di restoran? Check-in lebih awal dan
                 // tetap pegang tempatmu.
                 SecondaryButton(
@@ -284,7 +284,7 @@ private fun ActiveQueueContent(
             )
         }
 
-        if (queue.showsLinePosition) {
+        if (queue.showsLinePosition && !queue.entry.isPendingSync) {
             val context = LocalContext.current
             val shareText = stringResource(
                 R.string.active_queue_share_text,
@@ -556,7 +556,13 @@ private fun QueueNumberCard(queue: ActiveQueue) {
 private fun GuidanceCard(queue: ActiveQueue) {
     val statusColors = LocalStatusColors.current
 
-    val (container, content, message) = when (queue.status) {
+    val (container, content, message) = if (queue.entry.isPendingSync) {
+        Triple(
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+            stringResource(R.string.guidance_pending)
+        )
+    } else when (queue.status) {
         QueueStatus.CALLED -> Triple(
             statusColors.calledContainer,
             statusColors.called,

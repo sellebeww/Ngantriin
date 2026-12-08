@@ -108,7 +108,9 @@ fun JoinQueueConfirmationScreen(
         Spacer(Modifier.height(Spacing.xl))
 
         Text(
-            text = stringResource(R.string.confirm_joined_title),
+            text = stringResource(
+                if (queue.entry.isPendingSync) R.string.confirm_pending_title else R.string.confirm_joined_title
+            ),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
@@ -176,7 +178,9 @@ fun JoinQueueConfirmationScreen(
         Spacer(Modifier.height(Spacing.xl))
 
         Text(
-            text = stringResource(R.string.confirm_body),
+            text = stringResource(
+                if (queue.entry.isPendingSync) R.string.guidance_pending else R.string.confirm_body
+            ),
             style = MaterialTheme.typography.bodyMedium.balanced(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

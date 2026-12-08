@@ -29,8 +29,7 @@ class SupabaseAuthRemoteDataSource(
                     ?.let { RemoteSession.SignedIn(it) }
                     ?: RemoteSession.SignedOut
             is SessionStatus.NotAuthenticated -> RemoteSession.SignedOut
-            // Initializing dan RefreshFailure sama-sama berarti "belum diputuskan",
-            // kegagalan refresh akan segera jadi NotAuthenticated sendiri.
+            is SessionStatus.RefreshFailure -> RemoteSession.Unreachable
             else -> RemoteSession.Initializing
         }
     }

@@ -81,6 +81,20 @@ class ReviewViewModel(
     fun onCommentChange(comment: String) =
         _uiState.update { it.copy(comment = comment, error = null) }
 
+    fun delete() {
+        if (_uiState.value.isSubmitting) return
+        _uiState.update { it.copy(isSubmitting = true, error = null) }
+        viewModelScope.launch {
+            val outcome = reviewRepository.deleteReview(queueId)
+            _uiState.update {
+                when (outcome) {
+                    is Outcome.Success -> it.copy(isSubmitting = false, submitted = true)
+                    is Outcome.Failure -> it.copy(isSubmitting = false, error = outcome.error)
+                }
+            }
+        }
+    }
+
     fun submit() {
         val state = _uiState.value
         val entry = state.entry ?: return

@@ -1,6 +1,7 @@
 package org.umn.ngantriin.core
 
 import android.util.Log
+import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -31,6 +32,11 @@ object ErrorMapper {
             throwable is UnknownHostException ||
                 throwable is SocketTimeoutException ||
                 throwable is IOException -> AppError.Network
+
+            // Server sedang bermasalah: coba lagi nanti, jangan buang aksinya.
+            throwable is RestException && throwable.statusCode >= 500 -> AppError.Network
+
+            message.contains("JOIN_EXPIRED") -> AppError.JoinExpired
 
             message.contains("ALREADY_IN_QUEUE") ||
                 message.contains("queues_one_active_per_user_idx") -> AppError.AlreadyInQueue

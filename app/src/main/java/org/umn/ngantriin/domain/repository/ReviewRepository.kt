@@ -22,6 +22,9 @@ interface ReviewRepository {
         comment: String
     ): Outcome<Review>
 
+    /** Menghapus ulasan sendiri, juga bisa saat offline. */
+    suspend fun deleteReview(queueId: String): Outcome<Unit>
+
     suspend fun reviewForQueue(queueId: String): Outcome<Review?>
 
     /** Tampilan live ulasan untuk satu kunjungan, kalau ada. */
