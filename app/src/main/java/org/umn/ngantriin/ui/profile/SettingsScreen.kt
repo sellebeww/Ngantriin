@@ -50,16 +50,20 @@ import org.umn.ngantriin.R
 import org.umn.ngantriin.core.LanguageManager
 import org.umn.ngantriin.di.LocalAppContainer
 import org.umn.ngantriin.di.containerViewModel
+import org.umn.ngantriin.ui.components.ConfirmDialog
 import org.umn.ngantriin.ui.components.LocationRationaleDialog
+import org.umn.ngantriin.ui.components.SecondaryButton
 import org.umn.ngantriin.ui.components.rememberLocationPermissionState
 import org.umn.ngantriin.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
+    /** Null berarti dibuka sebagai tab akun staf atau admin. */
+    onBack: (() -> Unit)?,
     onOpenAbout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRegisterRestaurant: (() -> Unit)? = null
 ) {
     val container = LocalAppContainer.current
     val viewModel = containerViewModel { c ->
@@ -80,16 +84,36 @@ fun SettingsScreen(
 
     LocationRationaleDialog(permissionState)
 
+    val isAccountTab = onBack == null
+    var confirmSignOut by remember { mutableStateOf(false) }
+    if (confirmSignOut) {
+        ConfirmDialog(
+            title = stringResource(R.string.staff_sign_out_title),
+            message = stringResource(R.string.profile_sign_out_message),
+            confirmLabel = stringResource(R.string.profile_sign_out),
+            dismissLabel = stringResource(R.string.action_cancel),
+            destructive = true,
+            onConfirm = {
+                confirmSignOut = false
+                viewModel.signOut()
+            },
+            onDismiss = { confirmSignOut = false }
+        )
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(if (isAccountTab) R.string.nav_account else R.string.settings_title),
+                        style = MaterialTheme.typography.titleLarge
+                    )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    if (onBack != null) IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back)
@@ -109,41 +133,50 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.screenGutter)
         ) {
-            Spacer(Modifier.height(Spacing.lg))
+            if (!isAccountTab) {
+                Spacer(Modifier.height(Spacing.lg))
 
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column {
-                    SettingToggle(
-                        icon = Icons.Filled.Notifications,
-                        title = stringResource(R.string.settings_queue_notifications),
-                        subtitle = stringResource(R.string.settings_queue_notifications_subtitle),
-                        checked = state.notificationsEnabled,
-                        onCheckedChange = viewModel::setNotificationsEnabled
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingToggle(
-                        icon = Icons.Filled.LocationOn,
-                        title = stringResource(R.string.settings_location_access),
-                        subtitle = when {
-                            permissionState.isGranted ->
-                                stringResource(R.string.settings_location_subtitle_granted)
-                            // Dialog sistem sudah tidak terjangkau, jadi beri tahu
-                            // ke mana tombol ini sebenarnya akan membawa mereka.
-                            permissionState.isBlocked ->
-                                stringResource(R.string.settings_location_subtitle_blocked)
-                            else -> stringResource(R.string.settings_location_subtitle_default)
-                        },
-                        checked = permissionState.isGranted,
-                        // Android tidak punya API untuk mencabut izin dari
-                        // dalam aplikasi, jadi tombol ini hanya bisa memberi izin.
-                        enabled = !permissionState.isGranted,
-                        onCheckedChange = { permissionState.request() }
-                    )
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        SettingToggle(
+                            icon = Icons.Filled.Notifications,
+                            title = stringResource(R.string.settings_queue_notifications),
+                            subtitle = stringResource(R.string.settings_queue_notifications_subtitle),
+                            checked = state.notificationsEnabled,
+                            onCheckedChange = viewModel::setNotificationsEnabled
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SettingToggle(
+                            icon = Icons.Filled.LocationOn,
+                            title = stringResource(R.string.settings_location_access),
+                            subtitle = when {
+                                permissionState.isGranted ->
+                                    stringResource(R.string.settings_location_subtitle_granted)
+                                // Dialog sistem sudah tidak terjangkau, jadi beri tahu
+                                // ke mana tombol ini sebenarnya akan membawa mereka.
+                                permissionState.isBlocked ->
+                                    stringResource(R.string.settings_location_subtitle_blocked)
+                                else -> stringResource(R.string.settings_location_subtitle_default)
+                            },
+                            checked = permissionState.isGranted,
+                            // Android tidak punya API untuk mencabut izin dari
+                            // dalam aplikasi, jadi tombol ini hanya bisa memberi izin.
+                            enabled = !permissionState.isGranted,
+                            onCheckedChange = { permissionState.request() }
+                        )
+                    }
                 }
+            } else {
+                Spacer(Modifier.height(Spacing.lg))
+                Text(
+                    text = container.authRepository.currentUserOrNull()?.email.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
             }
 
             Spacer(Modifier.height(Spacing.xl))
@@ -268,6 +301,21 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(Spacing.xl))
+
+            if (isAccountTab) {
+                if (onRegisterRestaurant != null) {
+                    SecondaryButton(
+                        text = stringResource(R.string.staff_register_restaurant),
+                        onClick = onRegisterRestaurant
+                    )
+                    Spacer(Modifier.height(Spacing.md))
+                }
+                SecondaryButton(
+                    text = stringResource(R.string.profile_sign_out),
+                    onClick = { confirmSignOut = true }
+                )
+                Spacer(Modifier.height(Spacing.xl))
+            }
 
             Text(
                 text = stringResource(R.string.settings_version),

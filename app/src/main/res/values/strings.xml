@@ -353,7 +353,7 @@
     <string name="profile_sign_out">Sign out</string>
     <string name="profile_sign_out_title">Sign out?</string>
     <string name="profile_sign_out_message">You\'ll need to sign in again to see your queue and history.</string>
-    <string name="profile_footer_demo">Ngantriin • sample mode (no backend configured)</string>
+    <string name="profile_footer_demo">Ngantriin • sample mode</string>
     <string name="profile_footer">Ngantriin</string>
 
     <!-- Layar riwayat -->
@@ -478,7 +478,7 @@
     <string name="settings_location_subtitle_blocked">Blocked for Ngantriin. Opens system settings.</string>
     <string name="settings_location_subtitle_default">Turn on to sort restaurants by distance.</string>
     <string name="settings_backend">Backend</string>
-    <string name="settings_backend_demo">Sample mode — the data lives only on this device. Add SUPABASE_URL and SUPABASE_ANON_KEY to local.properties to connect a real project.</string>
+    <string name="settings_backend_demo">Sample mode — the data lives only on this device.</string>
     <string name="settings_backend_connected">Connected to Supabase.</string>
     <string name="settings_about">Help, privacy and terms</string>
     <string name="about_title">Help, privacy and terms</string>
@@ -535,7 +535,7 @@
     <string name="error_check_in_expired">Your check-in window has closed, so this ticket expired. You can join the queue again.</string>
     <string name="error_check_in_not_allowed">This ticket can\'t be checked in anymore.</string>
     <string name="error_photo_not_uploaded">Your photo didn\'t upload. Please try again.</string>
-    <string name="error_invalid_party_size">Party size must be between 1 and 20 people.</string>
+    <string name="error_invalid_party_size">That group is larger than this restaurant allows.</string>
     <string name="history_filter_all">All</string>
     <string name="history_filter_completed">Completed</string>
     <string name="history_filter_ended">Cancelled &amp; expired</string>
@@ -737,4 +737,29 @@
         <item quantity="other">Offline. %d changes will sync later</item>
     </plurals>
     <string name="staff_checkin_photo_failed">Couldn\'t load the photo. Close and try again.</string>
+    <string name="nav_account">Account</string>
+    <string name="nav_restaurant">Restaurant</string>
+    <string name="nav_applications">Applications</string>
+    <string name="restaurant_settings_title">Restaurant settings</string>
+    <string name="restaurant_settings_locked">Name, address and location were verified and cannot be changed here.</string>
+    <string name="restaurant_settings_section_customer">What customers see</string>
+    <string name="restaurant_settings_section_queue">Queue rules</string>
+    <string name="restaurant_settings_photo_hint">Tap the photo to replace it.</string>
+    <string name="restaurant_settings_rules_placeholder">e.g. No outside food. Tables held for 10 minutes.</string>
+    <string name="restaurant_settings_capacity">Queue capacity (groups)</string>
+    <string name="restaurant_settings_checkin_window">Check-in time limit (minutes, 1–60)</string>
+    <string name="restaurant_settings_max_party">Max people per ticket (1–20)</string>
+    <string name="restaurant_settings_save">Save changes</string>
+    <string name="restaurant_settings_saved">Saved. Customers now see this.</string>
+    <string name="restaurant_settings_invalid">Check the values: minutes 1–60, capacity 1–500, people 1–20, hours like 10:00.</string>
+    <string name="restaurant_settings_empty_title">No restaurant to set up</string>
+    <string name="restaurant_settings_empty_message">Settings open once your restaurant is approved.</string>
+    <string name="restaurant_rules_title">Restaurant rules</string>
+    <string name="restaurant_rule_checkin">Check in after being called</string>
+    <string name="restaurant_rule_checkin_value">within %1$d min</string>
+    <string name="restaurant_rule_party">People per ticket</string>
+    <string name="restaurant_rule_party_value">up to %1$d</string>
+    <string name="admin_restaurants_title">Restaurants</string>
+    <string name="admin_restaurant_rules_summary">%1$s • check-in %2$d min • max %3$d people</string>
+    <string name="action_retry">Try again</string>
 </resources>

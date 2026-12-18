@@ -262,10 +262,6 @@ class StaffQueueViewModel(
      * Logout satu-satunya tugas layar ini: flow sesi di
      * NgantriinApp yang memindahkan aplikasi kembali ke login.
      */
-    fun signOut() {
-        viewModelScope.launch { authRepository.signOut() }
-    }
-
     private companion object {
         const val SWEEP_INTERVAL_MILLIS = 30_000L
     }

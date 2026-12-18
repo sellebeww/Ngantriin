@@ -26,6 +26,7 @@ import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.RestaurantFilters
 import org.umn.ngantriin.domain.model.RestaurantListing
 import org.umn.ngantriin.domain.model.RestaurantRegistration
+import org.umn.ngantriin.domain.model.RestaurantSettings
 import org.umn.ngantriin.domain.model.RestaurantSort
 import org.umn.ngantriin.domain.repository.RestaurantRepository
 import java.time.Duration
@@ -147,6 +148,15 @@ class RestaurantRepositoryImpl(
         documents: List<ProofDocument>
     ): Outcome<Restaurant> = runCatchingOutcome {
         remote.resubmitRestaurant(restaurantId, contactPhone, applicantRole, documents)
+    }
+
+    override suspend fun updateSettings(
+        restaurantId: String,
+        settings: RestaurantSettings,
+        photo: ByteArray?
+    ): Outcome<Restaurant> = runCatchingOutcome {
+        remote.updateSettings(restaurantId, settings, photo)
+            .also { dao.upsertRestaurants(listOf(it.toEntity())) }
     }
 
     override suspend fun setRestaurantActive(

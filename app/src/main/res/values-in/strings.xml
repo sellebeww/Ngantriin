@@ -339,7 +339,7 @@
     <string name="profile_sign_out">Keluar</string>
     <string name="profile_sign_out_title">Keluar akun?</string>
     <string name="profile_sign_out_message">Kamu perlu masuk lagi untuk melihat antrean dan riwayatmu.</string>
-    <string name="profile_footer_demo">Ngantriin • mode contoh (backend belum diatur)</string>
+    <string name="profile_footer_demo">Ngantriin • mode contoh</string>
     <string name="profile_footer">Ngantriin</string>
 
     <!-- Layar riwayat -->
@@ -461,7 +461,7 @@
     <string name="settings_location_subtitle_blocked">Diblokir untuk Ngantriin. Akan membuka pengaturan sistem.</string>
     <string name="settings_location_subtitle_default">Aktifkan untuk mengurutkan restoran berdasarkan jarak.</string>
     <string name="settings_backend">Backend</string>
-    <string name="settings_backend_demo">Mode contoh — datanya hanya ada di perangkat ini. Tambahkan SUPABASE_URL dan SUPABASE_ANON_KEY ke local.properties untuk menyambungkan proyek asli.</string>
+    <string name="settings_backend_demo">Mode contoh — datanya hanya ada di perangkat ini.</string>
     <string name="settings_backend_connected">Tersambung ke Supabase.</string>
     <string name="settings_about">Bantuan, privasi, dan ketentuan</string>
     <string name="about_title">Bantuan, privasi, dan ketentuan</string>
@@ -518,7 +518,7 @@
     <string name="error_check_in_expired">Waktu check-in sudah lewat, jadi antrean ini hangus. Kamu bisa antre lagi.</string>
     <string name="error_check_in_not_allowed">Tiket ini sudah tidak bisa check-in.</string>
     <string name="error_photo_not_uploaded">Fotomu gagal terunggah. Coba lagi.</string>
-    <string name="error_invalid_party_size">Jumlah orang harus antara 1 sampai 20.</string>
+    <string name="error_invalid_party_size">Jumlah orang melebihi batas restoran ini.</string>
     <string name="history_filter_all">Semua</string>
     <string name="history_filter_completed">Selesai</string>
     <string name="history_filter_ended">Batal &amp; hangus</string>
@@ -718,4 +718,29 @@
         <item quantity="other">Offline. %d perubahan dikirim nanti</item>
     </plurals>
     <string name="staff_checkin_photo_failed">Foto tidak bisa dimuat. Tutup lalu coba lagi.</string>
+    <string name="nav_account">Akun</string>
+    <string name="nav_restaurant">Restoran</string>
+    <string name="nav_applications">Pengajuan</string>
+    <string name="restaurant_settings_title">Pengaturan restoran</string>
+    <string name="restaurant_settings_locked">Nama, alamat, dan lokasi sudah diverifikasi dan tidak bisa diubah di sini.</string>
+    <string name="restaurant_settings_section_customer">Yang dilihat pelanggan</string>
+    <string name="restaurant_settings_section_queue">Aturan antrean</string>
+    <string name="restaurant_settings_photo_hint">Ketuk foto untuk menggantinya.</string>
+    <string name="restaurant_settings_rules_placeholder">mis. Dilarang bawa makanan dari luar. Meja ditahan 10 menit.</string>
+    <string name="restaurant_settings_capacity">Kapasitas antrean (grup)</string>
+    <string name="restaurant_settings_checkin_window">Batas waktu check-in (menit, 1–60)</string>
+    <string name="restaurant_settings_max_party">Maksimal orang per tiket (1–20)</string>
+    <string name="restaurant_settings_save">Simpan perubahan</string>
+    <string name="restaurant_settings_saved">Tersimpan. Pelanggan sudah melihat yang baru.</string>
+    <string name="restaurant_settings_invalid">Periksa isian: menit 1–60, kapasitas 1–500, orang 1–20, jam seperti 10:00.</string>
+    <string name="restaurant_settings_empty_title">Belum ada restoran</string>
+    <string name="restaurant_settings_empty_message">Pengaturan terbuka setelah restoranmu disetujui.</string>
+    <string name="restaurant_rules_title">Aturan restoran</string>
+    <string name="restaurant_rule_checkin">Check-in setelah dipanggil</string>
+    <string name="restaurant_rule_checkin_value">maksimal %1$d menit</string>
+    <string name="restaurant_rule_party">Orang per tiket</string>
+    <string name="restaurant_rule_party_value">maksimal %1$d</string>
+    <string name="admin_restaurants_title">Restoran</string>
+    <string name="admin_restaurant_rules_summary">%1$s • check-in %2$d menit • maks %3$d orang</string>
+    <string name="action_retry">Coba lagi</string>
 </resources>

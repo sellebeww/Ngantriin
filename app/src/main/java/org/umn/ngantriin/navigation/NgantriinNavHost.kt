@@ -23,6 +23,7 @@ import org.umn.ngantriin.core.AppError
 import org.umn.ngantriin.domain.model.VerificationStatus
 import org.umn.ngantriin.ui.admin.AdminApplicationScreen
 import org.umn.ngantriin.ui.admin.AdminReviewScreen
+import org.umn.ngantriin.ui.admin.AdminRestaurantsScreen
 import org.umn.ngantriin.ui.auth.LoginScreen
 import org.umn.ngantriin.ui.auth.RegisterScreen
 import org.umn.ngantriin.ui.auth.ResetPasswordScreen
@@ -43,6 +44,7 @@ import org.umn.ngantriin.ui.review.ReviewScreen
 import org.umn.ngantriin.ui.search.SearchScreen
 import org.umn.ngantriin.ui.splash.SplashScreen
 import org.umn.ngantriin.ui.staff.RegisterRestaurantScreen
+import org.umn.ngantriin.ui.staff.RestaurantSettingsScreen
 import org.umn.ngantriin.ui.staff.StaffCustomerDetailScreen
 import org.umn.ngantriin.ui.staff.StaffDashboardScreen
 import org.umn.ngantriin.ui.staff.StaffQueueScreen
@@ -255,6 +257,26 @@ fun NgantriinNavHost(
 
         // --- Admin -----------------------------------------------------------
 
+        composable(Routes.ADMIN_RESTAURANTS) {
+            AdminRestaurantsScreen(
+                onOpen = { navController.navigate(Routes.adminRestaurantSettings(it)) }
+            )
+        }
+
+        composable(
+            route = Routes.ADMIN_RESTAURANT_SETTINGS,
+            arguments = listOf(navArgument(Routes.ARG_RESTAURANT_ID) { type = NavType.StringType })
+        ) { entry ->
+            RestaurantSettingsScreen(
+                restaurantId = entry.arguments?.getString(Routes.ARG_RESTAURANT_ID).orEmpty(),
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.ADMIN_ACCOUNT) {
+            SettingsScreen(onBack = null, onOpenAbout = { navController.navigate(Routes.ABOUT) })
+        }
+
         composable(Routes.ADMIN_REVIEW) {
             AdminReviewScreen(
                 onOpenApplication = { id, status ->
@@ -280,6 +302,18 @@ fun NgantriinNavHost(
         }
 
         // --- Staff -----------------------------------------------------------
+
+        composable(Routes.STAFF_RESTAURANT) {
+            RestaurantSettingsScreen(restaurantId = null, onBack = null)
+        }
+
+        composable(Routes.STAFF_ACCOUNT) {
+            SettingsScreen(
+                onBack = null,
+                onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                onRegisterRestaurant = { navController.navigate(Routes.REGISTER_RESTAURANT) }
+            )
+        }
 
         composable(Routes.STAFF_DASHBOARD) {
             StaffDashboardScreen(
@@ -359,8 +393,11 @@ fun NavHostController.navigateToTab(route: String) {
     // mendarat di layar yang sama dengan tempat tombolnya ditekan.
     if (popBackStack(route, inclusive = false)) return
 
+    // Beranda role, bukan startDestination graf: setelah ganti akun, yang itu
+    // sudah tidak ada di back stack dan tab akan menumpuk.
+    val home = BottomTab.entries.first { it.route == route }.area
     navigate(route) {
-        popUpTo(graph.startDestinationId) { saveState = true }
+        popUpTo(home) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

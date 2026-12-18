@@ -26,12 +26,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -55,7 +52,6 @@ import org.umn.ngantriin.R
 import org.umn.ngantriin.core.AppError
 import org.umn.ngantriin.di.LocalAppContainer
 import org.umn.ngantriin.di.containerViewModel
-import org.umn.ngantriin.ui.components.ConfirmDialog
 import org.umn.ngantriin.ui.components.EmptyState
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.PrimaryButton
@@ -92,7 +88,6 @@ fun StaffDashboardScreen(
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var confirmSignOut by remember { mutableStateOf(false) }
     var addingWalkIn by remember { mutableStateOf(false) }
 
     if (addingWalkIn) {
@@ -121,20 +116,6 @@ fun StaffDashboardScreen(
         }
     }
 
-    if (confirmSignOut) {
-        ConfirmDialog(
-            title = stringResource(R.string.staff_sign_out_title),
-            message = stringResource(R.string.staff_sign_out_message),
-            confirmLabel = stringResource(R.string.profile_sign_out),
-            destructive = true,
-            onConfirm = {
-                confirmSignOut = false
-                viewModel.signOut()
-            },
-            onDismiss = { confirmSignOut = false }
-        )
-    }
-
     if (state.isLoading) {
         FullScreenLoader(modifier.fillMaxSize())
         return
@@ -161,12 +142,6 @@ fun StaffDashboardScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-            IconButton(onClick = onRegisterRestaurant) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.staff_register_restaurant))
-            }
-            IconButton(onClick = { confirmSignOut = true }) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.profile_sign_out))
             }
         }
 

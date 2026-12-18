@@ -1,6 +1,8 @@
 package org.umn.ngantriin.data.local
 
 import android.content.Context
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -32,7 +34,8 @@ import org.umn.ngantriin.data.local.entity.ReviewEntity
     // kedaluwarsa, serta jendela check-in per restoran.
     // v5: RestaurantEntity.isActive. Restoran yang dijeda tetap di-cache untuk
     // tiket dan staf yang butuh, tapi hilang dari katalog.
-    version = 6,
+    // v7: aturan resto dan batas jumlah orang (migrasi eksplisit, antrean offline tidak boleh hilang).
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -45,6 +48,13 @@ abstract class NgantriinDatabase : RoomDatabase() {
     abstract fun pendingActionDao(): PendingActionDao
 
     companion object {
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE restaurants ADD COLUMN houseRules TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE restaurants ADD COLUMN maxPartySize INTEGER NOT NULL DEFAULT 20")
+            }
+        }
+
         private const val NAME = "ngantriin.db"
 
         /** File sendiri untuk mode demo, supaya data demo tidak bercampur dengan cache proyek asli. */
@@ -65,6 +75,7 @@ abstract class NgantriinDatabase : RoomDatabase() {
                 )
                     // Cache ini boleh dibuang, jadi perubahan skema cukup membangunnya ulang
                     // tanpa menulis migrasi untuk tiap rilis.
+                    .addMigrations(MIGRATION_6_7)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }

@@ -31,7 +31,10 @@ data class Restaurant(
     /** Akses staf dan tampil di daftar sama-sama menunggu APPROVED. */
     val verificationStatus: VerificationStatus = VerificationStatus.APPROVED,
     /** Alasan reviewer, ditampilkan ke pendaftar setelah penolakan. */
-    val verificationNote: String? = null
+    val verificationNote: String? = null,
+    /** Aturan tambahan dari restoran, dibaca pelanggan sebelum antre. */
+    val houseRules: String = "",
+    val maxPartySize: Int = RestaurantSettings.PARTY_LIMIT
 ) {
     val isApproved: Boolean get() = verificationStatus == VerificationStatus.APPROVED
 
@@ -71,6 +74,43 @@ data class Restaurant(
          * bepergian tetap sama dengan keputusan `join_queue`.
          */
         val RESTAURANT_ZONE: java.time.ZoneId = java.time.ZoneId.of("Asia/Jakarta")
+    }
+}
+
+/**
+ * Yang boleh diubah staf (restorannya sendiri) atau admin. Nama, alamat, dan lokasi
+ * sengaja tidak ada: itu yang diverifikasi saat pendaftaran. Batasnya sama dengan SQL (0026).
+ */
+data class RestaurantSettings(
+    val description: String,
+    val houseRules: String,
+    val openingTime: LocalTime,
+    val closingTime: LocalTime,
+    val averageServiceMinutes: Int,
+    val queueCapacity: Int,
+    val checkInWindowMinutes: Int,
+    val maxPartySize: Int
+) {
+    val isValid: Boolean
+        get() = description.length <= DESCRIPTION_LIMIT && houseRules.length <= RULES_LIMIT &&
+            averageServiceMinutes in 1..60 && queueCapacity in 1..500 &&
+            checkInWindowMinutes in 1..60 && maxPartySize in 1..PARTY_LIMIT
+
+    fun applyTo(restaurant: Restaurant) = restaurant.copy(
+        description = description.trim(),
+        houseRules = houseRules.trim(),
+        openingTime = openingTime,
+        closingTime = closingTime,
+        averageServiceMinutes = averageServiceMinutes,
+        queueCapacity = queueCapacity,
+        checkInWindowMinutes = checkInWindowMinutes,
+        maxPartySize = maxPartySize
+    )
+
+    companion object {
+        const val DESCRIPTION_LIMIT = 500
+        const val RULES_LIMIT = 1000
+        const val PARTY_LIMIT = 20
     }
 }
 

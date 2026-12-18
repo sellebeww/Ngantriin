@@ -187,6 +187,26 @@ fun RestaurantDetailScreen(
                     }
 
                     Spacer(Modifier.height(Spacing.xl))
+                    SectionHeader(title = stringResource(R.string.restaurant_rules_title))
+                    InfoRow(
+                        icon = Icons.Filled.AccessTime,
+                        label = stringResource(R.string.restaurant_rule_checkin),
+                        value = stringResource(R.string.restaurant_rule_checkin_value, restaurant.checkInWindowMinutes)
+                    )
+                    InfoRow(
+                        icon = Icons.Filled.Restaurant,
+                        label = stringResource(R.string.restaurant_rule_party),
+                        value = stringResource(R.string.restaurant_rule_party_value, restaurant.maxPartySize)
+                    )
+                    if (restaurant.houseRules.isNotBlank()) {
+                        Text(
+                            text = restaurant.houseRules,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(Modifier.height(Spacing.xl))
                     SectionHeader(
                         title = stringResource(R.string.restaurant_reviews),
                         subtitle = if (restaurant.ratingCount > 0) {
@@ -509,6 +529,7 @@ private fun JoinQueueBar(
                 else -> {
                     PartySizeStepper(
                         partySize = state.partySize,
+                        maxPartySize = state.restaurant?.maxPartySize ?: Constants.MAX_PARTY_SIZE,
                         onChange = onPartySizeChange
                     )
                     Spacer(Modifier.height(Spacing.md))
@@ -525,7 +546,7 @@ private fun JoinQueueBar(
 }
 
 @Composable
-private fun PartySizeStepper(partySize: Int, onChange: (Int) -> Unit) {
+private fun PartySizeStepper(partySize: Int, maxPartySize: Int, onChange: (Int) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -551,7 +572,7 @@ private fun PartySizeStepper(partySize: Int, onChange: (Int) -> Unit) {
         )
         IconButton(
             onClick = { onChange(partySize + 1) },
-            enabled = partySize < Constants.MAX_PARTY_SIZE
+            enabled = partySize < maxPartySize
         ) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_more_people))
         }

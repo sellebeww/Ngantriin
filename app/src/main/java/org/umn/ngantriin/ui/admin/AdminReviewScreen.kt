@@ -13,20 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,7 +33,6 @@ import org.umn.ngantriin.core.AppError
 import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.domain.model.RestaurantApplication
 import org.umn.ngantriin.domain.model.VerificationStatus
-import org.umn.ngantriin.ui.components.ConfirmDialog
 import org.umn.ngantriin.ui.components.EmptyState
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.dateTimeText
@@ -54,30 +47,14 @@ fun AdminReviewScreen(
     modifier: Modifier = Modifier
 ) {
     val viewModel = containerViewModel { c ->
-        AdminReviewViewModel(adminRepository = c.adminRepository, authRepository = c.authRepository)
+        AdminReviewViewModel(adminRepository = c.adminRepository)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var confirmSignOut by remember { mutableStateOf(false) }
 
     // Kembali dari keputusan: daftarnya sudah berubah.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     LaunchedEffect(state.error) { state.error?.let(onMessage) }
-
-    if (confirmSignOut) {
-        ConfirmDialog(
-            title = stringResource(R.string.staff_sign_out_title),
-            message = stringResource(R.string.profile_sign_out_message),
-            confirmLabel = stringResource(R.string.profile_sign_out),
-            dismissLabel = stringResource(R.string.action_cancel),
-            destructive = true,
-            onConfirm = {
-                confirmSignOut = false
-                viewModel.signOut()
-            },
-            onDismiss = { confirmSignOut = false }
-        )
-    }
 
     Column(
         modifier = modifier
@@ -85,17 +62,11 @@ fun AdminReviewScreen(
             .padding(horizontal = Spacing.screenGutter)
     ) {
         Spacer(Modifier.height(Spacing.lg))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.admin_review_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = { confirmSignOut = true }) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.profile_sign_out))
-            }
-        }
+        Text(
+            text = stringResource(R.string.admin_review_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
 
         Spacer(Modifier.height(Spacing.md))
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {

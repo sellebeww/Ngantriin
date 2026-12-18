@@ -31,6 +31,7 @@ import org.umn.ngantriin.domain.model.QueueStats
 import org.umn.ngantriin.domain.model.QueueStatus
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.RestaurantRegistration
+import org.umn.ngantriin.domain.model.RestaurantSettings
 import org.umn.ngantriin.domain.model.Review
 import org.umn.ngantriin.domain.model.User
 import org.umn.ngantriin.domain.model.UserRole
@@ -165,12 +166,7 @@ class DemoRestaurantRemoteDataSource(
     override suspend fun registerRestaurant(registration: RestaurantRegistration): Restaurant {
         val userId = requireUser()
         // Mode demo tidak punya Storage: foto disimpan di file milik aplikasi.
-        val imageUrl = registration.photo?.let { bytes ->
-            withContext(Dispatchers.IO) {
-                photoDir.mkdirs()
-                File(photoDir, "${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }
-            }.let { Uri.fromFile(it).toString() }
-        }
+        val imageUrl = registration.photo?.let { savePhoto(it) }
         val profile = preferences.demoProfile.first()
         // Bukti yang hilang atau tidak terbaca ditolak sebelum ada file yang ditulis.
         requireProof(registration.documents)
@@ -189,6 +185,20 @@ class DemoRestaurantRemoteDataSource(
 
     override suspend fun setRestaurantActive(restaurantId: String, active: Boolean): Restaurant =
         backend.setRestaurantActive(requireUser(), restaurantId, active)
+
+    override suspend fun updateSettings(
+        restaurantId: String,
+        settings: RestaurantSettings,
+        photo: ByteArray?
+    ): Restaurant {
+        val userId = requireUser()
+        return backend.updateSettings(userId, restaurantId, settings, photo?.let { savePhoto(it) })
+    }
+
+    private suspend fun savePhoto(bytes: ByteArray): String = withContext(Dispatchers.IO) {
+        photoDir.mkdirs()
+        Uri.fromFile(File(photoDir, "${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }).toString()
+    }
 
     override suspend fun resubmitRestaurant(
         restaurantId: String,

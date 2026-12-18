@@ -496,7 +496,7 @@ private fun PhotoPicker(photoUri: Uri?, enabled: Boolean, onClick: () -> Unit) {
  * dengan memperhatikan rotasi EXIF (foto galeri sering tersimpan menyamping).
  * Null kalau file tidak bisa di-decode.
  */
-private suspend fun readPhoto(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
+internal suspend fun readPhoto(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
     runCatching {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

@@ -55,7 +55,9 @@ data class RestaurantDto(
     @SerialName("checkin_window_minutes") val checkInWindowMinutes: Int = 10,
     @SerialName("is_active") val isActive: Boolean = true,
     @SerialName("verification_status") val verificationStatus: String = "APPROVED",
-    @SerialName("verification_note") val verificationNote: String? = null
+    @SerialName("verification_note") val verificationNote: String? = null,
+    @SerialName("house_rules") val houseRules: String = "",
+    @SerialName("max_party_size") val maxPartySize: Int = 20
 )
 
 @Serializable

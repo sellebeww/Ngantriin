@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun NgantriinBottomBar(
+    tabs: List<BottomTab>,
     currentRoute: String?,
     onTabSelected: (BottomTab) -> Unit,
     modifier: Modifier = Modifier,
@@ -29,7 +30,7 @@ fun NgantriinBottomBar(
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp
         ) {
-            BottomTab.entries.forEach { tab ->
+            tabs.forEach { tab ->
                 val selected = currentRoute == tab.route
                 NavigationBarItem(
                     selected = selected,

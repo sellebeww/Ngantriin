@@ -27,6 +27,7 @@ import org.umn.ngantriin.domain.model.QueueStats
 import org.umn.ngantriin.domain.model.QueueStatus
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.RestaurantRegistration
+import org.umn.ngantriin.domain.model.RestaurantSettings
 import org.umn.ngantriin.domain.model.Review
 import java.time.Duration
 import java.time.Instant
@@ -63,6 +64,9 @@ class DemoBackend(
 
     /** restaurantId -> siapa yang mengajukan dan berkas bukti apa yang dikirim (`restaurant_documents`). */
     private val applicationRecords = LinkedHashMap<String, DemoApplication>()
+
+    /** Restoran yang pengaturannya sudah diubah, disimpan utuh supaya bertahan setelah restart. */
+    private val editedIds = LinkedHashSet<String>()
 
     private val _changes = MutableSharedFlow<Change>(extraBufferCapacity = 64)
 
@@ -133,6 +137,10 @@ class DemoBackend(
             ?.let { runCatching { json.decodeFromString<DemoRegistry>(it) }.getOrNull() }
         saved?.registered?.forEach { restaurants[it.id] = it.toDomain() }
         saved?.applications?.forEach { applicationRecords[it.restaurantId] = it }
+        saved?.edited?.forEach {
+            restaurants[it.id] = it.toDomain()
+            editedIds += it.id
+        }
         saved?.pausedSeedIds?.forEach { id ->
             restaurants[id]?.let { restaurants[id] = it.copy(isActive = false) }
         }
@@ -153,7 +161,8 @@ class DemoBackend(
         val registry = DemoRegistry(
             registered = restaurants.values.filter { it.id !in seedIds }.map { it.toDto() },
             pausedSeedIds = restaurants.values.filter { it.id in seedIds && !it.isActive }.map { it.id },
-            applications = applicationRecords.values.toList()
+            applications = applicationRecords.values.toList(),
+            edited = editedIds.mapNotNull { restaurants[it]?.toDto() }
         )
         preferences.setDemoRestaurantsJson(json.encodeToString(registry))
     }
@@ -162,7 +171,8 @@ class DemoBackend(
     private data class DemoRegistry(
         val registered: List<RestaurantDto> = emptyList(),
         val pausedSeedIds: List<String> = emptyList(),
-        val applications: List<DemoApplication> = emptyList()
+        val applications: List<DemoApplication> = emptyList(),
+        val edited: List<RestaurantDto> = emptyList()
     )
 
     @Serializable
@@ -306,6 +316,7 @@ class DemoBackend(
     ): QueueEntry = mutate(restaurantId, userId) {
         val restaurant = restaurants[restaurantId] ?: error("RESTAURANT_NOT_FOUND")
         if (!restaurant.isActive || !restaurant.isAcceptingQueue()) error("RESTAURANT_CLOSED")
+        if (partySize > restaurant.maxPartySize) error("INVALID_PARTY_SIZE")
         if (restaurant.hasAvailableSeats) error("SEATS_AVAILABLE")
         if (queues.values.any { it.userId == userId && it.status.isActive }) error("ALREADY_IN_QUEUE")
         val recentlyCancelled = queues.values.any {
@@ -648,6 +659,29 @@ class DemoBackend(
             }
         }
         emitChange(null, emptySet())
+        return updated
+    }
+
+    /** Mencerminkan `update_restaurant_settings` (0026). */
+    suspend fun updateSettings(
+        userId: String,
+        restaurantId: String,
+        settings: RestaurantSettings,
+        imageUrl: String?
+    ): Restaurant {
+        ensureReady()
+        if (!DemoSeed.isAdminId(userId) && !isStaff(userId, restaurantId)) error("NOT_RESTAURANT_STAFF")
+        if (!settings.isValid) error("INVALID_SETTINGS")
+        val updated = mutex.withLock {
+            val venue = restaurants[restaurantId]?.takeIf { it.isApproved } ?: error("RESTAURANT_NOT_FOUND")
+            settings.applyTo(venue).copy(imageUrl = imageUrl ?: venue.imageUrl).also {
+                restaurants[restaurantId] = it
+                editedIds += restaurantId
+                persistRegistry()
+                database.restaurantDao().upsertRestaurants(listOf(it.toEntity()))
+            }
+        }
+        emitChange(restaurantId, affectedUsers(restaurantId))
         return updated
     }
 

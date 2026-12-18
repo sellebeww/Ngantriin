@@ -22,6 +22,7 @@ import org.umn.ngantriin.data.remote.dto.RestaurantStaffDto
 import org.umn.ngantriin.domain.model.QueueStats
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.RestaurantRegistration
+import org.umn.ngantriin.domain.model.RestaurantSettings
 
 class SupabaseRestaurantRemoteDataSource(
     private val client: SupabaseClient
@@ -81,12 +82,7 @@ class SupabaseRestaurantRemoteDataSource(
         // Diunggah dulu karena RPC hanya menyimpan URL publik. Kalau RPC gagal,
         // foto yatim tertinggal di folder pengguna sendiri, tidak masalah.
         val proofs = uploadProofs(userId, registration.documents)
-        val imageUrl = registration.photo?.let { bytes ->
-            val bucket = client.storage.from(RESTAURANT_PHOTOS_BUCKET)
-            val path = "$userId/${System.currentTimeMillis()}.jpg"
-            bucket.upload(path, bytes) { upsert = false }
-            bucket.publicUrl(path)
-        }
+        val imageUrl = registration.photo?.let { uploadPhoto(userId, it) }
 
         return client.postgrest.rpc(
             function = "register_restaurant",
@@ -161,6 +157,37 @@ class SupabaseRestaurantRemoteDataSource(
             .firstOrNull()
             ?.toDomain()
             ?: error("NOT_RESTAURANT_STAFF")
+
+    override suspend fun updateSettings(
+        restaurantId: String,
+        settings: RestaurantSettings,
+        photo: ByteArray?
+    ): Restaurant {
+        val userId = client.auth.currentUserOrNull()?.id ?: error("NOT_AUTHENTICATED")
+        val imageUrl = photo?.let { uploadPhoto(userId, it) }
+        return client.postgrest.rpc(
+            function = "update_restaurant_settings",
+            parameters = buildJsonObject {
+                put("p_restaurant_id", restaurantId)
+                put("p_description", settings.description)
+                put("p_house_rules", settings.houseRules)
+                put("p_image_url", imageUrl)
+                put("p_opening_time", settings.openingTime.toString())
+                put("p_closing_time", settings.closingTime.toString())
+                put("p_average_service_minutes", settings.averageServiceMinutes)
+                put("p_queue_capacity", settings.queueCapacity)
+                put("p_checkin_window_minutes", settings.checkInWindowMinutes)
+                put("p_max_party_size", settings.maxPartySize)
+            }
+        ).decodeAs<RestaurantDto>().toDomain()
+    }
+
+    private suspend fun uploadPhoto(userId: String, bytes: ByteArray): String {
+        val bucket = client.storage.from(RESTAURANT_PHOTOS_BUCKET)
+        val path = "$userId/${System.currentTimeMillis()}.jpg"
+        bucket.upload(path, bytes) { upsert = false }
+        return bucket.publicUrl(path)
+    }
 
     override fun observeQueueStatsChanges(restaurantId: String): Flow<Unit> =
         client.postgresChanges(

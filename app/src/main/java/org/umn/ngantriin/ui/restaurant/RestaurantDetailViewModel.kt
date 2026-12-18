@@ -127,7 +127,8 @@ class RestaurantDetailViewModel(
             },
             activeQueue = queue,
             isFavorite = restaurantId in favorites,
-            partySize = environment.partySize,
+            // Batas resto bisa mengecil setelah pelanggan memilih.
+            partySize = restaurant?.let { environment.partySize.coerceAtMost(it.maxPartySize) } ?: environment.partySize,
             isJoining = environment.joining
         )
     }.stateIn(
@@ -158,7 +159,7 @@ class RestaurantDetailViewModel(
         viewModelScope.launch {
             val outcome = queueRepository.joinQueue(
                 restaurantId = restaurantId,
-                partySize = partySize.value,
+                partySize = uiState.value.partySize,
                 note = null
             )
             joining.value = false

@@ -67,7 +67,9 @@ fun RestaurantDto.toDomain() = Restaurant(
     checkInWindowMinutes = checkInWindowMinutes.coerceIn(1, 60),
     isActive = isActive,
     verificationStatus = VerificationStatus.fromWire(verificationStatus),
-    verificationNote = verificationNote
+    verificationNote = verificationNote,
+    houseRules = houseRules,
+    maxPartySize = maxPartySize.coerceIn(1, 20)
 )
 
 /** Mode demo menyimpan restorannya dengan bentuk yang sama dengan yang dikirim server. */
@@ -93,7 +95,9 @@ fun Restaurant.toDto() = RestaurantDto(
     checkInWindowMinutes = checkInWindowMinutes,
     isActive = isActive,
     verificationStatus = verificationStatus.name,
-    verificationNote = verificationNote
+    verificationNote = verificationNote,
+    houseRules = houseRules,
+    maxPartySize = maxPartySize
 )
 
 fun RestaurantApplicationDto.toDomain() = RestaurantApplication(
@@ -199,7 +203,9 @@ fun Restaurant.toEntity(cachedAt: Instant = Instant.now()) = RestaurantEntity(
     availableSeats = availableSeats,
     cachedAt = cachedAt,
     checkInWindowMinutes = checkInWindowMinutes,
-    isActive = isActive
+    isActive = isActive,
+    houseRules = houseRules,
+    maxPartySize = maxPartySize
 )
 
 fun QueueStats.toEntity() = QueueStatsEntity(
@@ -278,7 +284,9 @@ fun RestaurantEntity.toDomain() = Restaurant(
     checkInRadiusMeters = checkInRadiusMeters,
     availableSeats = availableSeats,
     checkInWindowMinutes = checkInWindowMinutes,
-    isActive = isActive
+    isActive = isActive,
+    houseRules = houseRules,
+    maxPartySize = maxPartySize
 )
 
 fun QueueStatsEntity.toDomain() = QueueStats(

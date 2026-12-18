@@ -35,7 +35,9 @@ data class RestaurantEntity(
     val availableSeats: Int,
     val cachedAt: Instant,
     val checkInWindowMinutes: Int = 10,
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val houseRules: String = "",
+    val maxPartySize: Int = 20
 )
 
 @Entity(tableName = "queue_stats")

@@ -24,8 +24,7 @@ data class AdminReviewUiState(
 
 /** Daftar pengajuan dalam satu status. Server yang menentukan siapa boleh melihatnya. */
 class AdminReviewViewModel(
-    private val adminRepository: AdminRepository,
-    private val authRepository: AuthRepository
+    private val adminRepository: AdminRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AdminReviewUiState())
@@ -58,10 +57,6 @@ class AdminReviewViewModel(
                 }
             }
         }
-    }
-
-    fun signOut() {
-        viewModelScope.launch { authRepository.signOut() }
     }
 }
 

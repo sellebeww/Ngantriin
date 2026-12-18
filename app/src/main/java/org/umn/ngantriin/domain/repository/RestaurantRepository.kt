@@ -10,6 +10,7 @@ import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.RestaurantFilters
 import org.umn.ngantriin.domain.model.RestaurantListing
 import org.umn.ngantriin.domain.model.RestaurantRegistration
+import org.umn.ngantriin.domain.model.RestaurantSettings
 
 interface RestaurantRepository {
 
@@ -50,6 +51,13 @@ interface RestaurantRepository {
 
     /** Menampilkan ([active]) atau menjeda restoran yang dikelola pemanggil. */
     suspend fun setRestaurantActive(restaurantId: String, active: Boolean): Outcome<Restaurant>
+
+    /** Mengubah aturan yang dilihat pelanggan. Hanya online. */
+    suspend fun updateSettings(
+        restaurantId: String,
+        settings: RestaurantSettings,
+        photo: ByteArray?
+    ): Outcome<Restaurant>
 
     suspend fun resubmitRestaurant(
         restaurantId: String,

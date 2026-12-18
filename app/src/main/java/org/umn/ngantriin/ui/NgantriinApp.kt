@@ -145,7 +145,8 @@ fun NgantriinApp(
 
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = backStackEntry?.destination?.route
-            val showBottomBar = currentRoute in BottomTab.routes
+            val tabs = BottomTab.forArea(area)
+            val showBottomBar = tabs.any { it.route == currentRoute }
 
             val activeQueue by remember(container, signedInUserId) {
                 signedInUserId?.let { container.queueRepository.observeActiveQueue(it) }
@@ -210,6 +211,7 @@ fun NgantriinApp(
                         }
                         if (showBottomBar) {
                             NgantriinBottomBar(
+                                tabs = tabs,
                                 currentRoute = currentRoute,
                                 hasActiveQueue = activeQueue != null,
                                 onTabSelected = { tab -> navController.navigateToTab(tab.route) }

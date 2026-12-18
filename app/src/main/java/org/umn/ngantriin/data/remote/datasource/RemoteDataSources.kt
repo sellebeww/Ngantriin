@@ -13,6 +13,7 @@ import org.umn.ngantriin.domain.model.QueuePosition
 import org.umn.ngantriin.domain.model.QueueStats
 import org.umn.ngantriin.domain.model.QueueStatus
 import org.umn.ngantriin.domain.model.Restaurant
+import org.umn.ngantriin.domain.model.RestaurantSettings
 import org.umn.ngantriin.domain.model.RestaurantRegistration
 import org.umn.ngantriin.domain.model.Review
 import org.umn.ngantriin.domain.model.User
@@ -77,6 +78,9 @@ interface RestaurantRemoteDataSource {
     suspend fun registerRestaurant(registration: RestaurantRegistration): Restaurant
 
     suspend fun setRestaurantActive(restaurantId: String, active: Boolean): Restaurant
+
+    /** Staf restoran itu atau admin. [photo] null berarti foto lama dipertahankan. */
+    suspend fun updateSettings(restaurantId: String, settings: RestaurantSettings, photo: ByteArray?): Restaurant
 
     /** Memperbaiki pengajuan REJECTED lalu mengembalikannya ke review. */
     suspend fun resubmitRestaurant(

@@ -75,7 +75,7 @@ class AdminReviewViewModelTest {
     @Test
     fun `the list opens on pending applications`() = runTest(dispatcher) {
         val admin = FakeAdmin(mapOf(VerificationStatus.PENDING_VERIFICATION to listOf(application("a"), application("b"))))
-        val vm = AdminReviewViewModel(admin, FakeAuth())
+        val vm = AdminReviewViewModel(admin)
         advanceUntilIdle()
 
         assertEquals(VerificationStatus.PENDING_VERIFICATION, vm.state.value.filter)
@@ -91,7 +91,7 @@ class AdminReviewViewModelTest {
                 VerificationStatus.REJECTED to listOf(application("r", VerificationStatus.REJECTED))
             )
         )
-        val vm = AdminReviewViewModel(admin, FakeAuth())
+        val vm = AdminReviewViewModel(admin)
         advanceUntilIdle()
 
         vm.setFilter(VerificationStatus.REJECTED)
@@ -108,7 +108,7 @@ class AdminReviewViewModelTest {
             mapOf(VerificationStatus.PENDING_VERIFICATION to listOf(application("a"))),
             failWith = AppError.NotAdmin
         )
-        val vm = AdminReviewViewModel(admin, FakeAuth())
+        val vm = AdminReviewViewModel(admin)
         advanceUntilIdle()
 
         assertEquals(AppError.NotAdmin, vm.state.value.error)
