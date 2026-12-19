@@ -22,7 +22,7 @@ Di sisi restoran, staf dapat mengelola antrean melalui dashboard, memanggil pela
 
 ▶ **[Tonton Video Demo Ngantriin di Google Drive](https://drive.google.com/file/d/1sxTP8jGzjPeeZGZPBCGBieA_eKFkm0ue/view?usp=drivesdk)**
 
-📱 **[Unduh APK mode contoh](https://github.com/sellebeww/Ngantriin/releases/latest)** (Android 8.1+, data simulasi)
+📱 **[Unduh APK](https://github.com/sellebeww/Ngantriin/releases/latest)** (Android 8.1+, terhubung ke backend Supabase)
 
 ## Fitur Utama
 

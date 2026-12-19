@@ -81,9 +81,23 @@ class ErrorMapperTest {
     fun `an expired token asks the user to sign in again`() {
         assertEquals(AppError.SessionExpired, ErrorMapper.map(Exception("JWT expired")))
         assertEquals(
+            AppError.SessionExpired,
+            ErrorMapper.map(Exception("\"exp\" claim timestamp check failed"))
+        )
+        assertEquals(
             AppError.InvalidCredentials,
             ErrorMapper.map(Exception("Invalid login credentials"))
         )
+    }
+
+    @Test
+    fun `auth failures from a live backend get their own message`() {
+        assertEquals(
+            AppError.EmailNotConfirmed,
+            ErrorMapper.map(Exception("invalid_grant Email not confirmed"))
+        )
+        assertEquals(AppError.EmailTaken, ErrorMapper.map(Exception("User already registered")))
+        assertEquals(AppError.TooManyAttempts, ErrorMapper.map(Exception("email rate limit exceeded")))
     }
 
     @Test

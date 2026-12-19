@@ -54,6 +54,7 @@ import org.umn.ngantriin.di.containerViewModel
 import org.umn.ngantriin.domain.model.Restaurant
 import org.umn.ngantriin.domain.model.Review
 import org.umn.ngantriin.ui.components.openDirections
+import org.umn.ngantriin.ui.components.operatingHoursText
 import org.umn.ngantriin.ui.components.FullScreenLoader
 import org.umn.ngantriin.ui.components.FavoriteButton
 import org.umn.ngantriin.ui.components.InfoRow
@@ -156,7 +157,7 @@ fun RestaurantDetailScreen(
                     InfoRow(
                         icon = Icons.Filled.Schedule,
                         label = stringResource(R.string.restaurant_opening_hours),
-                        value = restaurant.operatingHours
+                        value = operatingHoursText(restaurant)
                     )
                     InfoRow(
                         icon = Icons.Filled.AccessTime,

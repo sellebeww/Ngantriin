@@ -152,7 +152,22 @@ end $$;
 reset role;
 reset request.jwt.claims;
 
--- Ketiga kasus melempar error kalau gagal, jadi sampai di sini berarti semuanya lolos.
+-- Kasus 4: anon membaca daftar restoran tanpa menyentuh is_restaurant_staff,
+-- yang EXECUTE-nya dicabut dari anon di 0027 (lihat 0028).
+set local role anon;
+do $$
+declare
+    v_count int;
+begin
+    select count(*) into v_count from public.restaurants;
+    if v_count = 0 then
+        raise exception 'FAILED case 4: anon sees no listed restaurants';
+    end if;
+    raise notice 'PASSED case 4: anon can list active restaurants';
+end $$;
+reset role;
+
+-- Semua kasus melempar error kalau gagal, jadi sampai di sini berarti semuanya lolos.
 do $$ begin raise notice 'All RLS isolation cases passed.'; end $$;
 
 rollback;

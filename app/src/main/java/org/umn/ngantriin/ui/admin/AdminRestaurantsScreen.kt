@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.umn.ngantriin.R
 import org.umn.ngantriin.di.LocalAppContainer
 import org.umn.ngantriin.domain.model.RestaurantFilters
+import org.umn.ngantriin.ui.components.operatingHoursText
 import org.umn.ngantriin.ui.theme.Spacing
 
 /** Restoran yang tayang. Ketuk untuk melihat dan mengubah aturannya. */
@@ -58,7 +59,7 @@ fun AdminRestaurantsScreen(onOpen: (String) -> Unit, modifier: Modifier = Modifi
                         Text(
                             stringResource(
                                 R.string.admin_restaurant_rules_summary,
-                                r.operatingHours, r.checkInWindowMinutes, r.maxPartySize
+                                operatingHoursText(r), r.checkInWindowMinutes, r.maxPartySize
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

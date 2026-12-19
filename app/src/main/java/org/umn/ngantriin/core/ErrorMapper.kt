@@ -73,7 +73,19 @@ object ErrorMapper {
 
             message.contains("NOT_AUTHENTICATED", ignoreCase = true) ||
                 message.contains("JWT expired", ignoreCase = true) ||
+                // Bentuk yang dikirim Storage untuk token kedaluwarsa.
+                message.contains("\"exp\" claim", ignoreCase = true) ||
                 message.contains("invalid_token", ignoreCase = true) -> AppError.SessionExpired
+
+            // Sebelum InvalidCredentials: GoTrue bisa membungkusnya sebagai invalid_grant.
+            message.contains("email_not_confirmed", ignoreCase = true) ||
+                message.contains("Email not confirmed", ignoreCase = true) -> AppError.EmailNotConfirmed
+
+            message.contains("user_already_exists", ignoreCase = true) ||
+                message.contains("already registered", ignoreCase = true) -> AppError.EmailTaken
+
+            (throwable is RestException && throwable.statusCode == 429) ||
+                message.contains("rate limit", ignoreCase = true) -> AppError.TooManyAttempts
 
             message.contains("Invalid login credentials", ignoreCase = true) ||
                 message.contains("invalid_grant", ignoreCase = true) -> AppError.InvalidCredentials

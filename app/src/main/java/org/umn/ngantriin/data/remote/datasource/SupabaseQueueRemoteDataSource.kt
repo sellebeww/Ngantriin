@@ -10,6 +10,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.umn.ngantriin.data.mapper.parseTimestampOrNull
 import org.umn.ngantriin.data.mapper.toDomain
 import org.umn.ngantriin.data.remote.dto.QueueDto
 import org.umn.ngantriin.data.remote.dto.QueuePositionDto
@@ -118,8 +119,8 @@ class SupabaseQueueRemoteDataSource(
             .firstOrNull()
             ?.let {
                 // Terikat ke respons yang baru diterima, jadi taruh di sini.
-                it.serverNow?.let { raw -> runCatching { java.time.Instant.parse(raw) }.getOrNull() }
-                    ?.let(ServerClock::sync)
+                // Bukan Instant.parse: Postgres mengirim "+00:00", yang ditolaknya di Android lama.
+                parseTimestampOrNull(it.serverNow)?.let(ServerClock::sync)
                 QueuePosition(
                     peopleAhead = it.peopleAhead,
                     position = it.position,

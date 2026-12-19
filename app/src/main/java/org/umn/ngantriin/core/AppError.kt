@@ -22,6 +22,14 @@ sealed class AppError(
 
     data object InvalidCredentials : AppError(R.string.error_invalid_credentials)
 
+    /** Akun baru belum membuka tautan konfirmasi di email. */
+    data object EmailNotConfirmed : AppError(R.string.error_email_not_confirmed)
+
+    data object EmailTaken : AppError(R.string.error_email_taken)
+
+    /** Batas permintaan auth (mis. kirim email) dari Supabase. */
+    data object TooManyAttempts : AppError(R.string.error_too_many_attempts)
+
     /** Restoran sedang tutup. */
     data object RestaurantClosed : AppError(R.string.error_restaurant_closed)
 

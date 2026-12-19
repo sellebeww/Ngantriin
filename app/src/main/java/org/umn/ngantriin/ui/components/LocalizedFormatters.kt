@@ -29,6 +29,12 @@ fun distanceText(meters: Double?): String = when {
     else -> stringResource(R.string.distance_km, meters / 1_000)
 }
 
+/** "10:00 - 22:00", atau "Buka 24 jam" dalam bahasa yang dipilih. */
+@Composable
+fun operatingHoursText(restaurant: org.umn.ngantriin.domain.model.Restaurant): String =
+    if (restaurant.isOpen24Hours) stringResource(R.string.register_restaurant_open_24h)
+    else restaurant.operatingHours
+
 /** "~18 mnt", "~1 jam 5 mnt", atau "Tanpa tunggu" untuk antrean kosong. */
 @Composable
 fun waitTimeText(minutes: Int): String = when {
